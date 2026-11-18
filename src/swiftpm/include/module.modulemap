@@ -1,0 +1,6 @@
+module libMultiMarkdown7 {
+    header "../../libMultiMarkdown7.h"
+    header "../../char.h"
+    header "../../text_buffer.h"
+    export *
+}
