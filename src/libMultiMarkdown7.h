@@ -186,6 +186,9 @@ void read_ctx_free(read_ctx * c);
 
 void custom_seed_rand(void);
 
+/// Some compressed formats may need to be extracted - this is a helper function to do that.
+int zip_binary_extract_to_path(const char * data, size_t len, const char * path);
+
 
 enum output_format {
 	FORMAT_HTML,								//!< Plain HTML
