@@ -1321,27 +1321,29 @@ static mmd_node * blocks(mmd_node ** l, mmd_node_pool * p, const char * text, si
 	// Check for special cases
 	block_check(b, NULL, text, c, options);
 
-	last = b;
+	if (b) {
+		last = b;
 
-	while (last && last->next) {
-		// Check for special cases
-		block_check(last->next, last, text, c, options);
+		while (last && last->next) {
+			// Check for special cases
+			block_check(last->next, last, text, c, options);
 
-		last = last->next;
-	}
-
-	c->allow_meta = 0;
-
-	while ((n = block(l, p, text, len, c, options))) {
-		last->next = n;
-
-		// Check for special cases
-		block_check(n, last, text, c, options);
-
-		last = n;
-
-		while (last->next) {
 			last = last->next;
+		}
+
+		c->allow_meta = 0;
+
+		while ((n = block(l, p, text, len, c, options))) {
+			last->next = n;
+
+			// Check for special cases
+			block_check(n, last, text, c, options);
+
+			last = n;
+
+			while (last->next) {
+				last = last->next;
+			}
 		}
 	}
 
@@ -1473,27 +1475,29 @@ static mmd_node * blocks_only(mmd_node ** l, mmd_node_pool * p, const char * tex
 	// Check for special cases
 	block_check(b, NULL, text, c, options);
 
-	last = b;
+	if (b) {
+		last = b;
 
-	while (last && last->next) {
-		// Check for special cases
-		block_check(last->next, last, text, c, options);
+		while (last && last->next) {
+			// Check for special cases
+			block_check(last->next, last, text, c, options);
 
-		last = last->next;
-	}
-
-	c->allow_meta = 0;
-
-	while ((n = block_only(l, p, text, len, c, options))) {
-		last->next = n;
-
-		// Check for special cases
-		block_check(n, last, text, c, options);
-
-		last = n;
-
-		while (last->next) {
 			last = last->next;
+		}
+
+		c->allow_meta = 0;
+
+		while ((n = block_only(l, p, text, len, c, options))) {
+			last->next = n;
+
+			// Check for special cases
+			block_check(n, last, text, c, options);
+
+			last = n;
+
+			while (last->next) {
+				last = last->next;
+			}
 		}
 	}
 

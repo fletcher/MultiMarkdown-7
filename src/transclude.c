@@ -311,10 +311,12 @@ read_ctx * mmd_transclude_recursive(text_buffer * buffer, uint32_t options, read
 			// We don't want to insert metadata from transcluded file
 			text_buffer_delete_range(buf, 0, rr->meta_end);
 
-			text_buffer_replace_range(buffer, start - buffer->text, stop - start + 2, buf->text, buf->len);
+			size_t match_offset = start - buffer->text;
+			text_buffer_replace_range(buffer, match_offset, stop - start + 2, buf->text, buf->len);
 
+			// The replacement may move buffer->text.
 			// Skip over new text to continue searching for transclusion tokens
-			stop = start + buf->len;
+			stop = buffer->text + match_offset + buf->len;
 
 			text_buffer_free(buf, 1);
 			read_ctx_free(rr);
