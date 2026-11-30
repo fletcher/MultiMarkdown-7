@@ -816,6 +816,8 @@ asset * read_ctx_store_asset(read_ctx * c, char * url, size_t url_len, uint32_t 
 				type = imageJPEG;
 			} else if (!strncmp(extension, ".jpeg", 4)) {
 				type = imageJPEG;
+			} else if (!strncmp(extension, ".svg", 4)) {
+				type = imageSVG;
 			}
 
 			a = asset_new(url, url_len, type, id);
@@ -838,6 +840,7 @@ static char * media_ext[] = {
 	[textCSS] = "css",
 	[imageJPEG] = "jpg",
 	[imagePNG] = "png",
+	[imageSVG] = "svg",
 };
 
 

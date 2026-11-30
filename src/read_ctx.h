@@ -149,6 +149,7 @@ enum media_type {
 	textCSS,
 	imagePNG,
 	imageJPEG,
+	imageSVG,
 };
 
 

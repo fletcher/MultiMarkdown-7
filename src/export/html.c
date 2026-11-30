@@ -80,6 +80,7 @@ static char * media_type_string[] = {
 	[textCSS] = "text/css",
 	[imagePNG] = "image/png",
 	[imageJPEG] = "image/jpeg",
+	[imageSVG] = "image/svg+xml"
 };
 
 
