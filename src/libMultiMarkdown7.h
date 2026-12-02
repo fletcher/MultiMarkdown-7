@@ -306,6 +306,7 @@ struct toc_node {
 
 	size_t				start;
 	size_t				end;
+	size_t				total;
 
 	struct toc_node *	next;
 	struct toc_node *	child;
