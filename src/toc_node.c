@@ -197,7 +197,7 @@ static int header_is_valid(header * h) {
 static toc_node * extract_toc_entry(size_t len, size_t * counter, int level, read_ctx * r) {
 	toc_node * t = NULL;	// First toc_node
 	toc_node * w = NULL;	// Walker
-	toc_nod * p = NULL;		// Previous
+	toc_node * p = NULL;	// Previous
 
 	header * h, * next;
 	int h_level, next_level;
