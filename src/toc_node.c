@@ -225,7 +225,7 @@ static toc_node * extract_toc_entry(size_t len, size_t * counter, int level, rea
 			if (w) {
 				w->start = h->node->start;
 				w->label = my_strdup(h->key);
-				w->depth = h_level;
+				w->level = h_level;
 
 				// mmd_node_tree_describe(h->node->content, stdout, NULL, 0);
 

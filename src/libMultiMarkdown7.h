@@ -308,7 +308,7 @@ struct toc_node {
 	size_t				end;
 	size_t				total;
 
-	int					depth;
+	int					level;
 
 	struct toc_node *	next;
 	struct toc_node *	child;
