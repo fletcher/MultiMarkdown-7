@@ -11,6 +11,7 @@ on:
 jobs:
   build:
     runs-on: ${{ matrix.os }}
+    timeout-minutes:
 
     strategy:
       # Set fail-fast to false to ensure that feedback is delivered for all matrix combinations. Consider changing this to true when your workflow is stable.
@@ -23,7 +24,7 @@ jobs:
       #
       # To add more build types (Release, Debug, RelWithDebInfo, etc.) customize the build_type list.
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        os: [macos-15, ubuntu-latest, windows-latest]
         #os: [macos-latest, ubuntu-latest]
         build_type: [Release]
         c_compiler: [gcc, clang, cl]
@@ -40,10 +41,10 @@ jobs:
           - os: ubuntu-latest
             c_compiler: clang
             cpp_compiler: clang++
-          - os: macos-latest
+          - os: macos-15
             c_compiler: clang
             cpp_compiler: clang++
-          - os: macos-latest
+          - os: macos-15
             c_compiler: gcc
             cpp_compiler: g++
         exclude:
@@ -51,7 +52,7 @@ jobs:
             c_compiler: clang
           - os: ubuntu-latest
             c_compiler: cl
-          - os: macos-latest
+          - os: macos-15
             c_compiler: cl
 
     steps:
