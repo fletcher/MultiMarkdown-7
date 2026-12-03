@@ -197,7 +197,7 @@ static int header_is_valid(header * h) {
 static toc_node * extract_toc_entry(size_t len, size_t * counter, int level, read_ctx * r) {
 	toc_node * t = NULL;	// First toc_node
 	toc_node * w = NULL;	// Walker
-	toc_node * p = NULL;	// Previous
+	size_t section_end = len;
 
 	header * h, * next;
 	int h_level, next_level;
@@ -214,8 +214,8 @@ static toc_node * extract_toc_entry(size_t len, size_t * counter, int level, rea
 		if (h_level >= level) {
 			// This header is a direct descendant of the parent
 			if (w) {
+				w->total = h->node->start - w->start;
 				w->next = calloc(1, sizeof(toc_node));
-				p = w;
 				w = w->next;
 			} else {
 				t = calloc(1, sizeof(toc_node));
@@ -266,27 +266,19 @@ loop:
 			} else {
 				// This is the last entry in the document
 				w->end = len;
-
-				// Set total length of last heading to match
-				w->total = len - w->start;
 			}
-
-			if (p && p->next == w) {
-				p->total = w->start - p->start;
-			}
-		} else if (h_level < level) {
-			// Decrement counter and exit this level
+		} else {
+			section_end = h->node->start;
 			(*counter)--;
-
-			if (p) {
-				// Set total length of previous heading
-				w->total = h->node->start - w->start;
-			}
 			break;
 		}
 
 		// Increment counter
 		(*counter)++;
+	}
+
+	if (w) {
+		w->total = section_end - w->start;
 	}
 
 	return t;
