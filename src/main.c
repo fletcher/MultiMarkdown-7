@@ -158,7 +158,7 @@ FILE * flex_out_open(const char * path, uint32_t options) {
 
 void print_toc(int level, toc_node * t) {
 	while (t) {
-		fprintf(stdout, "* (%d) (%lu:%lu) '%s' => '%s'\n", level, t->start, t->end, t->label, t->title);
+		fprintf(stdout, "* (%d) (%lu:%lu:%lu) '%s' => '%s'\n", level, t->start, t->end, t->total, t->label, t->title);
 
 		if (t->child) {
 			print_toc(level + 1, t->child);

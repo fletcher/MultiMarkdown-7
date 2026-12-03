@@ -266,6 +266,8 @@ loop:
 			} else {
 				// This is the last entry in the document
 				w->end = len;
+
+				// Set total length of last heading to match
 				w->total = len - w->start;
 			}
 
@@ -275,6 +277,11 @@ loop:
 		} else if (h_level < level) {
 			// Decrement counter and exit this level
 			(*counter)--;
+
+			if (p) {
+				// Set total length of previous heading
+				w->total = h->node->start - w->start;
+			}
 			break;
 		}
 
