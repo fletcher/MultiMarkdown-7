@@ -266,6 +266,7 @@ loop:
 			} else {
 				// This is the last entry in the document
 				w->end = len;
+				w->total = len;
 			}
 
 			if (p && p->next == w) {
