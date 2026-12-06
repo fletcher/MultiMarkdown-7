@@ -175,6 +175,10 @@ toc_node * mmd_toc_buffer(text_buffer * buffer, uint32_t options) {
 
 
 static int header_is_valid(header * h) {
+	if (h->in_list_item) {
+		return 0;
+	}
+
 	char * peek = (char *) h->text;
 
 	F(i, 3) {
@@ -188,19 +192,7 @@ static int header_is_valid(header * h) {
 		case '>':
 		case ' ':
 			return 0;
-
-		case '*':
-		case '+':
-		case '-':
-			switch (peek[1]) {
-				case ' ':
-				case '\t':
-					return 0;
-			}
-
-			break;
 	}
-
 
 	return 1;
 }

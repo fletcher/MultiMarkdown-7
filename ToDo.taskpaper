@@ -74,6 +74,9 @@ Code:
 	- Clean up glossary code @done
 	- Clean up abbreviation code @done
 
+Testing:
+	- Add `toc` as an action for testing
+	
 Export Formats:
 	- LaTeX @done
 	- Beamer/Memoir @done
