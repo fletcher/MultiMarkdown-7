@@ -371,7 +371,7 @@ void read_ctx_store_header(read_ctx * c, const char * text, size_t len, mmd_node
 		h->text_len = len;
 		h->c_start = c_start;
 		h->c_len = c_len;
-		h->in_list_item = c->is_list_item != 0;
+		h->in_list_item = c->is_list_item || c->is_definition || c->is_endnote;
 
 		stack_push(c->header_stack, h);
 	}

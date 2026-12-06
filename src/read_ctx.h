@@ -59,7 +59,7 @@ typedef struct {
 
 	size_t				c_start;
 	size_t				c_len;
-	bool				in_list_item;
+	bool				in_nested_block;
 } header;
 
 
