@@ -16,12 +16,10 @@ for file in "$dir"/*.$ext_in; do
 	if [[ -f "$target" ]]; then
 		name=$(basename -s .$ext "$target")
 
-		# Process text file
-		output=$("$command" $args "$file")
 		answer=$(<"$target")
 
-		# Compare results
-		if [[ "$output" == "$answer" ]]; then
+		# Require a successful conversion and matching output
+		if output=$("$command" $args "$file") && [[ "$output" == "$answer" ]]; then
 			echo "$name => OK"
 			((passed++))
 		else
