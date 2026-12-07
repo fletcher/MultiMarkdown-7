@@ -413,7 +413,10 @@ static void mmd_process_buffer_core(vector_line_node * vl, mmd_node_pool * vn, r
 
 	if (options & MMD_OPTION_STATS) {
 		fprintf(stderr, "text_buffer %zu/%zu used\n", out_buffer->len, out_buffer->capacity);
-		fprintf(stderr, "text_buffer resized %zu times\n", (out_buffer->capacity) / (source_buffer->len * 2));
+
+		if (source_buffer->len != 0) {
+			fprintf(stderr, "text_buffer resized %zu times\n", (out_buffer->capacity) / (source_buffer->len * 2));
+		}
 	}
 
 	if (vn == NULL) {
