@@ -75,7 +75,7 @@ Code:
 	- Clean up abbreviation code @done
 
 Testing:
-	- Add `toc` as an action for testing
+	- Add `toc` as an action for testing @done
 	
 Export Formats:
 	- LaTeX @done
