@@ -55,6 +55,7 @@
 #include "mmd_node.h"
 #include "mmd_line_scanner.h"
 #include "mmd_utilities.h"
+#include "toc_node.h"
 
 #include "criticmarkup.h"
 #include "transclude.h"
@@ -72,6 +73,7 @@
 #include "latex.h"
 #include "outline.h"
 #include "textbundle.h"
+#include "toc.h"
 
 #include "import/html.h"
 #include "import/outline.h"
@@ -351,6 +353,13 @@ static void mmd_process_buffer_core(vector_line_node * vl, mmd_node_pool * vn, r
 		case FORMAT_AST:
 			export_ast(n, source_buffer->text, out_buffer);
 			break;
+
+		case FORMAT_TOC: {
+			toc_node * t = read_ctx_get_toc(c, source_buffer->text, source_buffer->len);
+			export_toc(t, source_buffer->text, out_buffer);
+			toc_node_tree_free(t);
+		}
+		break;
 
 		case FORMAT_DOCX:
 		case FORMAT_DOCX_FLAT:

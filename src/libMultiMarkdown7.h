@@ -193,6 +193,7 @@ int zip_binary_extract_to_path(const char * data, size_t len, const char * path)
 enum output_format {
 	FORMAT_HTML,								//!< Plain HTML
 	FORMAT_AST,									//!< Display the AST for informational/debugging purposes
+	FORMAT_TOC,									//!< Display the TOC for informational/debugging purposes
 	FORMAT_EPUB,								//!< EPUB v3
 	FORMAT_HASH,								//!< Display the AST with hash values for informational/debugging purposes
 	FORMAT_ITMZ,								//!< iThoughts Mind Mapping document

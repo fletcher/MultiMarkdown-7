@@ -102,6 +102,7 @@ static format formats[] = {
 	[FORMAT_ITMZ] = { "itmz", ".itmz" },
 	[FORMAT_MMD] = { "mmd", ".mmdtext" },
 	[FORMAT_AST] = { "ast", ".ast" },
+	[FORMAT_TOC] = { "toc", ".toc" },
 	[FORMAT_HASH] = { "hash", ".hash" },
 	[FORMAT_DOCX] = { "docx", ".docx" },
 	[FORMAT_DOCX_FLAT] = { "docx_f", ".txt" },
@@ -153,19 +154,6 @@ FILE * flex_out_open(const char * path, uint32_t options) {
 #endif
 
 	return out;
-}
-
-
-void print_toc(int level, toc_node * t) {
-	while (t) {
-		fprintf(stdout, "* (%d) (%zu:%zu:%zu) '%s' => '%s'\n", level, t->start, t->end, t->total, t->label, t->title);
-
-		if (t->child) {
-			print_toc(level + 1, t->child);
-		}
-
-		t = t->next;
-	}
 }
 
 
@@ -391,7 +379,9 @@ int main(int argc, char * const argv[]) {
 		} else if (strcmp(argv[1], "tags") == 0) {
 			action = 't';
 		} else if (strcmp(argv[1], "toc") == 0) {
-			action = 'o';
+			action = 'p';
+			options &= (~MMD_OUT_FORMAT_MASK);
+			options |= FORMAT_TOC;
 		} else if (strcmp(argv[1], "ast") == 0) {
 			action = 'p';
 			options &= (~MMD_OUT_FORMAT_MASK);
@@ -448,7 +438,7 @@ int main(int argc, char * const argv[]) {
 		// Error
 		fprintf(stderr, "\nMultiMarkdown %s -- %s\n\n", LIBMULTIMARKDOWN7_VERSION, LIBMULTIMARKDOWN7_COPYRIGHT);
 
-		fprintf(stderr, "usage: %s [--help] {ast|batch|hash|meta|parse} [options] [Input file names]\n", argv[0]);
+		fprintf(stderr, "usage: %s [--help] {ast|batch|hash|meta|parse|toc} [options] [Input file names]\n", argv[0]);
 
 		fprintf(stderr, "\nActions:\n");
 		fprintf(stderr, "\tast\t\tDisplay abstract syntax tree for the document\n");
@@ -456,11 +446,12 @@ int main(int argc, char * const argv[]) {
 		fprintf(stderr, "\thash\t\tDisplay abstract syntax tree along with hash values for each node\n");
 		fprintf(stderr, "\tmeta\t\tDisplay metadata from the parsed document\n");
 		fprintf(stderr, "\tparse\t\tParse (each) document and export to the desired format\n");
+		fprintf(stderr, "\ttoc\t\tDisplay table of contents information for the document\n");
 
 		fprintf(stderr, "\nOptions:\n");
 		fprintf(stderr, "\t-h, --help\tShow this help\n");
 
-		fprintf(stderr, "\t-t FORMAT\tSpecify output format [html|mmd|latex|docx|epub|itmz|opml|textbundle|textpack|ast|hash]\n");
+		fprintf(stderr, "\t-t FORMAT\tSpecify output format [html|mmd|latex|docx|epub|itmz|opml|textbundle|textpack|ast|hash|toc]\n");
 		fprintf(stderr, "\t-o OUT_FILE\tSpecify output file (e.g. when parsing from stdin\n");
 		fprintf(stderr, "\t-l LANGUAGE\tSpecify language for smart quotes and default markup [en|es|de|fr|nl|sv|he]\n");
 
@@ -664,37 +655,6 @@ int main(int argc, char * const argv[]) {
 					}
 
 					read_ctx_free(r);
-				}
-
-				break;
-
-			case 'o':
-
-				// Parse the specified document(s) or input in stdin and export the TOC on stdout
-				if (optind + offset < argc) {
-					for (optind += offset; optind < argc; optind++) {
-						toc_node * t = mmd_toc_filename(argv[optind], options);
-						print_toc(1, t);
-						toc_node_tree_free(t);
-					}
-				} else {
-					toc_node * t = mmd_toc_file(stdin, options);
-					print_toc(1, t);
-					toc_node_tree_free(t);
-				}
-
-				break;
-
-			case 'a':
-
-				// Deprecated
-				// Output the AST for the specified document(s) or input on stdin
-				if (optind + offset < argc) {
-					for (optind += offset; optind < argc; optind++) {
-						mmd_ast_filename(argv[optind], stdout, options);
-					}
-				} else {
-					mmd_ast_file(stdin, stdout, options);
 				}
 
 				break;

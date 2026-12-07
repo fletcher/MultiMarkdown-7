@@ -69,6 +69,7 @@ set(src_files
 	src/export/latex.c
 	src/export/outline.c
 	src/export/textbundle.c
+	src/export/toc.c
 
 	src/import/outline.c
 	src/import/html.c
@@ -718,6 +719,8 @@ else()
 		else ()
 			ADD_MMD_TEST_2(mmd-7-ast "parse -r -t ast" MMD7Tests text ast)
 		endif()
+
+		ADD_MMD_TEST_2(mmd-7-toc "toc" MMD7Tests text toc)
 
 		# These won't all pass, but it is useful to generally verify that OPML round-tripping works
 		# ADD_MMD_TEST_2(mmd-7-opml-2 "parse -t mmd" MMD7Tests opml text)

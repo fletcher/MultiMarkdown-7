@@ -1,0 +1,7 @@
+* (1) (46:61:15) 'asection' => 'A Section'
+* (1) (61:98:37) '109canstartwithdigit' => '109&*&()^ Can Start With Digit'
+* (1) (98:146:182) 'stripoutcharacters' => 'Strip out &%^ characters &*^'
+* (2) (146:280:134) '1cross-references:specialcharacters' => '1 Cross-References: Special Characters!@$%&*()<>^'
+* (1) (280:384:104) 'Заголовокпо-русски' => 'Заголовок по-русски'
+* (1) (384:412:28) 'test的multibyte' => 'Test 的 Multibyte'
+* (1) (412:460:48) 'test_underscore' => 'Test_Underscore'
