@@ -1,0 +1,2 @@
+tests/MMD7Tests/*.text text eol=lf
+tests/MMD7Tests/*.toc text eol=lf
