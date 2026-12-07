@@ -55,6 +55,10 @@ jobs:
             c_compiler: cl
 
     steps:
+    - name: Enable CRLF checkout on Windows
+      if: runner.os == 'Windows'
+      run: git config --global core.autocrlf true
+
     - uses: actions/checkout@v6
 
     - name: Set reusable strings
