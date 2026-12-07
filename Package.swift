@@ -41,6 +41,7 @@ let package = Package(
                 "export/latex.c",
                 "export/outline.c",
                 "export/textbundle.c",
+                "export/toc.c",
                 "import/outline.c",
                 "import/html.c",
                 "aho-corasick.c",
