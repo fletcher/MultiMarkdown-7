@@ -32,4 +32,4 @@ done
 
 echo "$passed passed; $failed failed."
 
-exit $failed
+exit $(( failed != 0 ))
