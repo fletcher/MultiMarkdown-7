@@ -521,6 +521,8 @@ static int export_link_def_image(link_def * l, const char * link_text, size_t li
 			url_encode_text(l->url, l->url_len, out);
 		}
 	} else {
+		// Track asset only
+		read_ctx_store_asset(r, l->url, l->url_len, options, g_search_path, l->key);
 		url_encode_text(l->url, l->url_len, out);
 	}
 
@@ -1646,9 +1648,9 @@ static void export_html_header(text_buffer * out, read_ctx * r, write_ctx * w, u
 
 			case 'c':
 				if (strcmp(m->key, "css") == 0) {
-					if (options & MMD_OPTION_EMBED_ASSETS) {
-						asset * a = read_ctx_store_asset(r, m->value, m->value_len, options, g_search_path, "css");
+					asset * a = read_ctx_store_asset(r, m->value, m->value_len, options, g_search_path, "css");
 
+					if (options & MMD_OPTION_EMBED_ASSETS) {
 						if (a && a->len) {
 							mmd_print_const(out, "\t<style>\n");
 							text_buffer_append_text(out, a->data, a->len);
@@ -1660,8 +1662,6 @@ static void export_html_header(text_buffer * out, read_ctx * r, write_ctx * w, u
 					mmd_print_const(out, "\t<link type=\"text/css\" rel=\"stylesheet\" href=\"");
 
 					if (options & MMD_OPTION_STORE_ASSETS) {
-						asset * a = read_ctx_store_asset(r, m->value, m->value_len, options, g_search_path, "css");
-
 						if (a) {
 							mmd_print_const(out, "assets/");
 							text_buffer_append_text(out, a->uuid, 36);
@@ -1680,9 +1680,9 @@ static void export_html_header(text_buffer * out, read_ctx * r, write_ctx * w, u
 
 					continue;
 				} else if (strcmp(m->key, "cover") == 0) {
-					if (options & MMD_OPTION_STORE_ASSETS) {
-						asset * a = read_ctx_store_asset(r, m->value, m->value_len, options, g_search_path, "cover-image");
+					asset * a = read_ctx_store_asset(r, m->value, m->value_len, options, g_search_path, "cover-image");
 
+					if (options & MMD_OPTION_STORE_ASSETS) {
 						if (a && a->len) {
 							continue;
 						}
