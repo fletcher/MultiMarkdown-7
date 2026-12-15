@@ -302,6 +302,8 @@ read_ctx * mmd_transclude_recursive(text_buffer * buffer, uint32_t options, read
 		// Perform transclusion
 		text_buffer * buf = buffer_filename(clean_path, 0);
 
+		read_ctx_store_file_path(c, clean_path);
+
 		if (buf) {
 			// Strip BOM
 			text_buffer_delete_bom(buf);

@@ -234,6 +234,7 @@ struct read_ctx {
 	int					note_used;
 
 	asset *				asset_hash;
+	file_path *			transclusion_hash;
 	file_path *			failed_file_hash;
 };
 
@@ -284,6 +285,9 @@ asset * read_ctx_store_asset(read_ctx * c, char * url, size_t url_len, uint32_t 
 
 file_path * read_ctx_get_failed_file(read_ctx * c, const char * path);
 void read_ctx_store_failed_file(read_ctx * c, const char * path);
+
+file_path * read_ctx_get_file_path(read_ctx * c, const char * path);
+file_path * read_ctx_store_file_path(read_ctx * c, const char * path);
 
 char * media_extension(enum media_type type);
 

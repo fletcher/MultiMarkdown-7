@@ -248,6 +248,11 @@ void read_ctx_reset(read_ctx * c, uint32_t options) {
 			file_path_free(f);
 		}
 
+		HASH_ITER(hh, c->failed_file_hash, f, f_tmp) {
+			HASH_DEL(c->transclusion_hash, f);
+			file_path_free(f);
+		}
+
 		stack_free(c->header_stack);
 		stack_free(c->critic_stack);
 		stack_free(c->token_pair_stack);
@@ -882,5 +887,30 @@ void read_ctx_store_failed_file(read_ctx * c, const char * path) {
 			f = file_path_new(path);
 			HASH_ADD_KEYPTR(hh, c->failed_file_hash, f->path, strlen(f->path), f);
 		}
+	}
+}
+
+
+file_path * read_ctx_get_file_path(read_ctx * c, const char * path) {
+	file_path * f = NULL;
+
+	HASH_FIND_STR(c->transclusion_hash, path, f);
+
+	return f;
+}
+
+
+file_path * read_ctx_store_file_path(read_ctx * c, const char * path) {
+	if (c && path) {
+		file_path * f = read_ctx_get_file_path(c, path);
+
+		if (!f) {
+			f = file_path_new(path);
+			HASH_ADD_KEYPTR(hh, c->transclusion_hash, f->path, strlen(f->path), f);
+		}
+
+		return f;
+	} else {
+		return NULL;
 	}
 }
