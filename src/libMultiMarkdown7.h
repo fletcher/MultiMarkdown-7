@@ -120,10 +120,10 @@ mmd_node * mmd_parse_str_len(const char * text, size_t in_len, read_ctx * c, uin
 /// Parse MultiMarkdown text and return the read_ctx
 /// read_ctx will need to be freed when finished
 /// If failed_path is not NULL, then caller is responsible for free()'ing path if one is present
-read_ctx * mmd_extract_file(FILE * in, uint32_t options, const char * search_path, const char * source_path, char ** failed_path);
-read_ctx * mmd_extract_filename(const char * fname, uint32_t options, const char * search_path, char ** failed_path);
-read_ctx * mmd_extract_str(const char * text, uint32_t options, const char * search_path, const char * source_path, char ** failed_path);
-read_ctx * mmd_extract_str_len(const char * text, size_t in_len, uint32_t options, const char * search_path, const char * source_path, char ** failed_path);
+read_ctx * mmd_extract_file(FILE * in, uint32_t options, toc_node ** toc, const char * search_path, const char * source_path, char ** failed_path);
+read_ctx * mmd_extract_filename(const char * fname, uint32_t options, toc_node ** toc, const char * search_path, char ** failed_path);
+read_ctx * mmd_extract_str(const char * text, uint32_t options, toc_node ** toc, const char * search_path, const char * source_path, char ** failed_path);
+read_ctx * mmd_extract_str_len(const char * text, size_t in_len, uint32_t options, toc_node ** toc, const char * search_path, const char * source_path, char ** failed_path);
 
 
 /// Process MultiMarkdown text into AST and output a description to

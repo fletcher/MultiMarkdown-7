@@ -947,7 +947,7 @@ read_ctx * mmd_tags_buffer(text_buffer * buffer, uint32_t options) {
 
 
 
-read_ctx * mmd_extract_buffer(text_buffer * source_buffer, uint32_t options, const char * search_path, const char * source_path, char ** failed_path) {
+read_ctx * mmd_extract_buffer(text_buffer * source_buffer, uint32_t options, toc_node ** toc, const char * search_path, const char * source_path, char ** failed_path) {
 #if (defined(__WIN32) || defined(__WIN32__) || defined(_MSC_VER))
 #else
 	// Track time
@@ -990,6 +990,10 @@ read_ctx * mmd_extract_buffer(text_buffer * source_buffer, uint32_t options, con
 
 	mmd_parse_text(source_buffer->text, source_buffer->len, vl, vn, c, options);
 
+	if (toc) {
+		*toc = read_ctx_get_toc(c, source_buffer->text, source_buffer->len);
+	}
+
 	// Report files we failed to access
 	if (failed_path && c->failed_file_hash) {
 		file_path * f, * f_tmp;
@@ -1030,13 +1034,13 @@ read_ctx * mmd_extract_buffer(text_buffer * source_buffer, uint32_t options, con
 }
 
 
-read_ctx * mmd_extract_filename(const char * fname, uint32_t options, const char * search_path, char ** failed_path) {
+read_ctx * mmd_extract_filename(const char * fname, uint32_t options, toc_node ** toc, const char * search_path, char ** failed_path) {
 	FILE * in = flex_fopen(fname);
 
 	read_ctx * r = NULL;
 
 	if (in) {
-		r = mmd_extract_file(in, options, search_path, fname, failed_path);
+		r = mmd_extract_file(in, options, toc, search_path, fname, failed_path);
 		fclose(in);
 	}
 
@@ -1044,10 +1048,10 @@ read_ctx * mmd_extract_filename(const char * fname, uint32_t options, const char
 }
 
 
-read_ctx * mmd_extract_file(FILE * in, uint32_t options, const char * search_path, const char * source_path, char ** failed_path) {
+read_ctx * mmd_extract_file(FILE * in, uint32_t options, toc_node ** toc, const char * search_path, const char * source_path, char ** failed_path) {
 	text_buffer * buffer = buffer_file(in, kDEFAULTCAPACITY);
 
-	read_ctx * r = mmd_extract_buffer(buffer, options, search_path, source_path, failed_path);
+	read_ctx * r = mmd_extract_buffer(buffer, options, toc, search_path, source_path, failed_path);
 
 	text_buffer_free(buffer, 1);
 
@@ -1055,17 +1059,17 @@ read_ctx * mmd_extract_file(FILE * in, uint32_t options, const char * search_pat
 }
 
 
-read_ctx * mmd_extract_str(const char * text, uint32_t options, const char * search_path, const char * source_path, char ** failed_path) {
+read_ctx * mmd_extract_str(const char * text, uint32_t options, toc_node ** toc, const char * search_path, const char * source_path, char ** failed_path) {
 	size_t len = strlen(text);
-	return mmd_extract_str_len(text, len, options, search_path, source_path, failed_path);
+	return mmd_extract_str_len(text, len, options, toc, search_path, source_path, failed_path);
 }
 
 
-read_ctx * mmd_extract_str_len(const char * text, size_t in_len, uint32_t options, const char * search_path, const char * source_path, char ** failed_path) {
+read_ctx * mmd_extract_str_len(const char * text, size_t in_len, uint32_t options, toc_node ** toc, const char * search_path, const char * source_path, char ** failed_path) {
 	text_buffer * buffer = text_buffer_new(in_len + 1);
 	text_buffer_append_text(buffer, text, in_len);
 
-	read_ctx * r = mmd_extract_buffer(buffer, options, search_path, source_path, failed_path);
+	read_ctx * r = mmd_extract_buffer(buffer, options, toc, search_path, source_path, failed_path);
 
 	text_buffer_free(buffer, 1);
 
