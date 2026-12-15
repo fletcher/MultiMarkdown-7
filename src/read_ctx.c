@@ -460,7 +460,7 @@ link_def * read_ctx_get_link(read_ctx * c, char * key) {
 }
 
 
-void read_ctx_store_meta(read_ctx * c, meta * m) {
+int read_ctx_store_meta(read_ctx * c, meta * m) {
 	if (c && m) {
 		meta * temp;
 
@@ -531,6 +531,8 @@ void read_ctx_store_meta(read_ctx * c, meta * m) {
 						c->quotes_language = QUOTES_ENGLISH;
 					}
 				}
+
+				return 1;
 			} else {
 				meta_free(m);
 			}
@@ -538,6 +540,8 @@ void read_ctx_store_meta(read_ctx * c, meta * m) {
 			meta_free(m);
 		}
 	}
+
+	return 0;
 }
 
 
@@ -823,11 +827,10 @@ asset * read_ctx_store_asset(read_ctx * c, char * url, size_t url_len, uint32_t 
 
 			a = asset_new(url, url_len, type, id);
 			HASH_ADD_KEYPTR(hh, c->asset_hash, a->url, url_len, a);
+		}
 
-			if (options & (MMD_OPTION_EMBED_ASSETS | MMD_OPTION_STORE_ASSETS | MMD_OPTION_DOWNLOAD_ASSETS)) {
-				asset_store_data(a, options, source_path, c);
-			}
-
+		if (options & (MMD_OPTION_EMBED_ASSETS | MMD_OPTION_STORE_ASSETS | MMD_OPTION_DOWNLOAD_ASSETS)) {
+			asset_store_data(a, options, source_path, c);
 		}
 
 		return a;

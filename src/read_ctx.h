@@ -252,7 +252,7 @@ void read_ctx_store_critic_markup(read_ctx * c, unsigned char type, size_t start
 
 void read_ctx_store_abbr(read_ctx * c, abbr_def * l);
 void read_ctx_store_link(read_ctx * c, link_def * l, bool auto_generated);
-void read_ctx_store_meta(read_ctx * c, meta * m);
+int read_ctx_store_meta(read_ctx * c, meta * m);
 void read_ctx_store_tag(read_ctx * c, const char * tag, size_t tag_len);
 
 int read_ctx_store_cite(read_ctx * c, endnote_def * e);

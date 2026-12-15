@@ -1079,7 +1079,14 @@ void mmd_parse_meta_block(const char * text, size_t len, read_ctx * c) {
 
 		if (m) {
 			m->value_start += temp - start;
-			read_ctx_store_meta(c, m);
+
+			if (read_ctx_store_meta(c, m)) {
+				if (m->key[0] == 'c') {
+					if (strcmp("css", m->key) == 0) {
+						read_ctx_store_asset(c, m->value, m->value_len, 0, NULL, "css");
+					}
+				}
+			}
 		}
 	} while (m && cur < stop);
 }
