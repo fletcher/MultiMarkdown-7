@@ -944,3 +944,130 @@ read_ctx * mmd_tags_buffer(text_buffer * buffer, uint32_t options) {
 
 	return r;
 }
+
+
+
+read_ctx * mmd_extract_buffer(text_buffer * source_buffer, uint32_t options, const char * search_path, const char * source_path, char ** failed_path) {
+#if (defined(__WIN32) || defined(__WIN32__) || defined(_MSC_VER))
+#else
+	// Track time
+	struct timespec start, end;
+
+	clock_gettime(CLOCK_MONOTONIC_RAW, &start);
+#endif
+
+	int finished = 0;
+
+	// Are we starting from OPML or ITMZ?
+	if (!finished && options & MMD_OPTION_PARSE_OPML) {
+		if (mmd_import_outline(source_buffer, OUTLINE_OPML)) {
+			finished = 1;
+		}
+	}
+
+	if (!finished && options & MMD_OPTION_PARSE_ITMZ) {
+		if (mmd_import_outline(source_buffer, OUTLINE_ITMZ)) {
+			finished = 1;
+		}
+	}
+
+	// Or HTML
+	if (!finished && options & MMD_OPTION_PARSE_HTML) {
+		if (mmd_import_html(source_buffer)) {
+			finished = 1;
+		}
+	}
+
+	vector_line_node * vl = vector_line_node_new(0);
+	mmd_node_pool * vn = mmd_node_pool_new(0);
+
+	read_ctx * c = read_ctx_new(options);
+
+	// Handle transclusion
+	if (options & MMD_OPTION_TRANSCLUDE) {
+		mmd_transclude(source_buffer, options, c, search_path, source_path);
+	}
+
+	mmd_parse_text(source_buffer->text, source_buffer->len, vl, vn, c, options);
+
+	// Report files we failed to access
+	if (failed_path && c->failed_file_hash) {
+		file_path * f, * f_tmp;
+		size_t len = -1;
+		char * first = NULL;
+
+		HASH_ITER(hh, c->failed_file_hash, f, f_tmp) {
+			if (len == (size_t) -1) {
+				first = f->path;
+				len = strlen(f->path);
+			} else {
+				len = longest_common_prefix(first, len, f->path, len);
+			}
+
+			// fprintf(stderr, "Failed to obtain access for '%s'\n", f->path);
+		}
+
+		*failed_path = my_strndup(first, len);
+	}
+
+	vector_line_node_free(vl);
+	mmd_node_pool_free(vn);
+
+#if (defined(__WIN32) || defined(__WIN32__) || defined(_MSC_VER))
+#else
+	clock_gettime(CLOCK_MONOTONIC_RAW, &end);
+#endif
+
+	if (options & MMD_OPTION_STATS) {
+#if (defined(__WIN32) || defined(__WIN32__) || defined(_MSC_VER))
+#else
+		int64_t diff_full = difftimespec_us(end, start);
+		fprintf(stderr, "%.6f seconds in total.\n", ((double)diff_full / (double)1000000));
+#endif
+	}
+
+	return c;
+}
+
+
+read_ctx * mmd_extract_filename(const char * fname, uint32_t options, const char * search_path, char ** failed_path) {
+	FILE * in = flex_fopen(fname);
+
+	read_ctx * r = NULL;
+
+	if (in) {
+		r = mmd_extract_file(in, options, search_path, fname, failed_path);
+		fclose(in);
+	}
+
+	return r;
+}
+
+
+read_ctx * mmd_extract_file(FILE * in, uint32_t options, const char * search_path, const char * source_path, char ** failed_path) {
+	text_buffer * buffer = buffer_file(in, kDEFAULTCAPACITY);
+
+	read_ctx * r = mmd_extract_buffer(buffer, options, search_path, source_path, failed_path);
+
+	text_buffer_free(buffer, 1);
+
+	return r;
+}
+
+
+read_ctx * mmd_extract_str(const char * text, uint32_t options, const char * search_path, const char * source_path, char ** failed_path) {
+	size_t len = strlen(text);
+	return mmd_extract_str_len(text, len, options, search_path, source_path, failed_path);
+}
+
+
+read_ctx * mmd_extract_str_len(const char * text, size_t in_len, uint32_t options, const char * search_path, const char * source_path, char ** failed_path) {
+	text_buffer * buffer = text_buffer_new(in_len + 1);
+	text_buffer_append_text(buffer, text, in_len);
+
+	read_ctx * r = mmd_extract_buffer(buffer, options, search_path, source_path, failed_path);
+
+	text_buffer_free(buffer, 1);
+
+	return r;
+}
