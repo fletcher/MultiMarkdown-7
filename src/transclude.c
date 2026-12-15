@@ -251,7 +251,7 @@ read_ctx * mmd_transclude_recursive(text_buffer * buffer, uint32_t options, read
 			snprintf(file_path, len, "%.*s", (int)(stop - start - 2), &start[2]);
 		} else {
 			// Relative path
-			int len = (int) (strlen(search_path) + (stop - start) - 2 + 10);
+			int len = (int) ((search_path ? strlen(search_path) : 0) + (stop - start) - 2 + 10);
 			file_path = malloc(sizeof(char) * len);
 			snprintf(file_path, len, "%s%c%.*s", search_path, separator_char, (int)(stop - start - 2), &start[2]);
 		}
