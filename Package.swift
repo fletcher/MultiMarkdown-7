@@ -50,7 +50,7 @@ let package = Package(
                 "yxml.c",
                 "zip.c"
             ],
-            publicHeadersPath: "swiftpm/include",
+            publicHeadersPath: "include",
             cSettings: [
                 .headerSearchPath("."),
                 .headerSearchPath("export"),

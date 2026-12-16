@@ -75,6 +75,7 @@ set(src_files
 	src/import/html.c
 
 	src/aho-corasick.c
+	src/vector.c
 
 	src/vector_line_node.c
 
@@ -84,7 +85,7 @@ set(src_files
 )
 
 set(public_headers
-	src/libMultiMarkdown7.h
+	src/include/libMultiMarkdown7.h
 )
 
 set(private_headers
@@ -98,9 +99,9 @@ set(private_headers
 	src/toc_node.h
 
 	src/base64.h
-	src/char.h
+	src/include/char.h
 	src/stack.h
-	src/text_buffer.h
+	src/include/text_buffer.h
 	src/mmd_tokenizer.h
 	src/mmd_token_scanner.h
 	src/mmd_span_parser.h
@@ -127,6 +128,7 @@ set(private_headers
 	src/import/html.h
 
 	src/aho-corasick.h
+	src/vector.h
 
 	src/vector_line_node.h
 
@@ -212,6 +214,7 @@ endif()
 
 # Search source directory
 include_directories(${PROJECT_SOURCE_DIR}/src)
+include_directories(${PROJECT_SOURCE_DIR}/src/include)
 include_directories(${PROJECT_SOURCE_DIR}/src/export)
 include_directories(${PROJECT_SOURCE_DIR}/src/import)
 include_directories(${PROJECT_SOURCE_DIR}/test)
