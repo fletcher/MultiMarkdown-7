@@ -75,6 +75,8 @@ typedef struct mmd_node mmd_node;
 typedef struct read_ctx read_ctx;
 typedef struct stack stack;
 typedef struct toc_node toc_node;
+typedef struct map_block map_block;
+
 
 /// Return string containing MMD version
 char * mmd_version(void);
@@ -298,6 +300,13 @@ struct toc_node {
 
 	struct toc_node *	next;
 	struct toc_node *	child;
+};
+
+
+struct map_block {
+	size_t			start;
+	size_t			len;
+	unsigned char	type;
 };
 
 
