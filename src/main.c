@@ -591,7 +591,13 @@ int main(int argc, char * const argv[]) {
 				// Parse the specified document(s) or input on stdin and export the metadata keys on stdout
 				if (optind + offset < argc) {
 					for (optind += offset; optind < argc; optind++) {
-						read_ctx *r = mmd_metadata_filename(argv[optind], options);
+						read_ctx * r;
+
+						if (source_path[0] == '\0') {
+							r = mmd_extract_filename(argv[optind], options, NULL, NULL, NULL);
+						} else {
+							r = mmd_extract_filename(argv[optind], options, NULL, source_path, NULL);
+						}
 
 						meta * m, * m_tmp;
 
@@ -610,7 +616,7 @@ int main(int argc, char * const argv[]) {
 						read_ctx_free(r);
 					}
 				} else {
-					read_ctx * r = mmd_metadata_file(stdin, options);
+					read_ctx * r = mmd_extract_file(stdin, options, NULL, NULL, NULL, NULL);
 					meta * m, * m_tmp;
 
 					if (meta_key[0] == '\0') {
@@ -635,7 +641,14 @@ int main(int argc, char * const argv[]) {
 				// Parse the specified document(s) or input in stdin and export the tags on stdout
 				if (optind + offset < argc) {
 					for (optind += offset; optind < argc; optind++) {
-						read_ctx *r = mmd_tags_filename(argv[optind], options);
+						read_ctx * r;
+
+						if (source_path[0] == '\0') {
+							r = mmd_extract_filename(argv[optind], options, NULL, NULL, NULL);
+						} else {
+							r = mmd_extract_filename(argv[optind], options, NULL, source_path, NULL);
+						}
+
 						fprintf(stdout, "%s\n", argv[optind]);
 
 						tag * t, * t_tmp;
@@ -647,7 +660,7 @@ int main(int argc, char * const argv[]) {
 						read_ctx_free(r);
 					}
 				} else {
-					read_ctx * r = mmd_tags_file(stdin, options);
+					read_ctx * r = mmd_extract_file(stdin, options, NULL, NULL, NULL, NULL);
 					tag * t, * t_tmp;
 
 					HASH_ITER(hh, r->tag_hash, t, t_tmp) {

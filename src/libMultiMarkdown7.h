@@ -143,30 +143,6 @@ void mmd_hash_str(const char * text, FILE * out, uint32_t options);
 void mmd_hash_str_len(const char * text, size_t in_len, FILE * out, uint32_t options);
 
 
-/// Process MultiMarkdown text for metadata
-/// read_ctx will need to be freed when finished
-/// TODO: Make metadata extraction API simpler
-read_ctx * mmd_metadata_filename(const char * fname, uint32_t options);
-read_ctx * mmd_metadata_file(FILE * in, uint32_t options);
-read_ctx * mmd_metadata_str(const char * text, uint32_t options);
-read_ctx * mmd_metadata_str_len(const char * text, size_t in_len, uint32_t options);
-
-
-/// Process MultiMarkdown text for tags
-/// read_ctx will need to be freed when finished
-read_ctx * mmd_tags_filename(const char * fname, uint32_t options);
-read_ctx * mmd_tags_file(FILE * in, uint32_t options);
-read_ctx * mmd_tags_str(const char * text, uint32_t options);
-read_ctx * mmd_tags_str_len(const char * text, size_t in_len, uint32_t options);
-
-
-/// Process MultiMarkdown text for TOC structure
-toc_node * mmd_toc_filename(const char * fname, uint32_t options);
-toc_node * mmd_toc_file(FILE * in, uint32_t options);
-toc_node * mmd_toc_str(const char * text, uint32_t options);
-toc_node * mmd_toc_str_len(const char * text, size_t in_len, uint32_t options);
-
-
 /// Utility functions
 
 void mmd_node_free(mmd_node * n);

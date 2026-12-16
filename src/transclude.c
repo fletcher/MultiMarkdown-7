@@ -101,7 +101,7 @@ char * realpath(const char * path, char * resolved_path) {
 
 /// Prepend `mmdheader` and append `mmdfooter` metadata to document content for processing
 void mmd_add_mmd_header_footer(text_buffer * buffer, uint32_t options) {
-	read_ctx * r = mmd_metadata_buffer(buffer, options);
+	read_ctx * r = mmd_extract_str_len(buffer->text, buffer->len, options & ~MMD_OPTION_TRANSCLUDE, NULL, NULL, NULL, NULL);
 
 	if (r) {
 		meta * m = read_ctx_get_meta(r, "mmdheader");
@@ -203,7 +203,8 @@ read_ctx * mmd_transclude_recursive(text_buffer * buffer, uint32_t options, read
 	int free_search = 0;
 
 	// We don't want to transclude inside metadata
-	read_ctx * r = mmd_metadata_buffer(buffer, options);
+	//read_ctx * r = mmd_metadata_buffer(buffer, options);
+	read_ctx * r = mmd_extract_str_len(buffer->text, buffer->len, options & ~MMD_OPTION_TRANSCLUDE, NULL, NULL, NULL, NULL);
 
 	if (r) {
 		offset = r->meta_end;

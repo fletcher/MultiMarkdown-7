@@ -1127,6 +1127,10 @@ static mmd_node * block(mmd_node ** l, mmd_node_pool * p, const char * text, siz
 					*l = mmd_node_feed_chain(b, *l);
 				}
 
+				if (b) {
+					c->meta_end = b->start + b->len;
+				}
+
 				return b;
 			}
 
@@ -1186,6 +1190,11 @@ static mmd_node * block(mmd_node ** l, mmd_node_pool * p, const char * text, siz
 			if (c->allow_meta) {
 				b = block_meta(l, p);
 				mmd_parse_meta_block(&text[b->start], b->len, c);
+
+				if (b) {
+					c->meta_end = b->start + b->len;
+				}
+
 				return b;
 			}
 
@@ -1901,84 +1910,6 @@ mmd_node * mmd_parse_text(const char * text, size_t len, vector_line_node * vl, 
 	}
 
 	return doc((mmd_node *) &vl->element[0], p, text, len, r, options);
-}
-
-
-/// Given source text, return a tree of the line structure
-/// Stop when metadata ends
-static void mmd_scan_metadata_lines(const char * text, size_t len, vector_line_node * v, uint32_t options) {
-	// re2c scanner
-	Scanner s = mmd_scanner(text, len);
-	s.cur += skip_bom(text);
-
-	size_t old_size = 0;
-
-	vector_line_node_add(v, scanner_next_line_vector(v, &s, options));
-
-	while ((s.cur < s.stop) && (v->size > old_size) && (v->element[v->size - 1].general.type != LINE_EMPTY)) {
-		vector_line_node_add(v, scanner_next_line_vector(v, &s, options));
-		old_size++;
-	}
-}
-
-
-mmd_node * mmd_parse_metadata(const char * text, size_t len, vector_line_node * vl, mmd_node_pool * p, read_ctx * r, uint32_t options) {
-	if (!r->allow_meta) {
-		return NULL;
-	}
-
-	mmd_scan_metadata_lines(text, len, vl, options);
-
-	if (vl->size == 0) {
-		return NULL;
-	}
-
-	F(i, (int)vl->size) {
-		vl->element[i].general.tail = (mmd_node *) &vl->element[i];
-
-		if (i + 1 < (int)vl->size) {
-			vl->element[i].general.next = (mmd_node *) &vl->element[i + 1];
-		}
-	}
-
-	mmd_line_node * l = &vl->element[0];
-
-	mmd_node * m = NULL;
-
-	switch (l->general.type) {
-		case LINE_SETEXT_2:
-			l->general.type = LINE_YAML;
-
-		case LINE_YAML:
-			m = block_meta_yaml((mmd_node **) &l, p);
-			mmd_parse_meta_block(&text[m->start + m->child->len], m->len - m->child->len, r);
-
-			{
-				mmd_node * ll = (mmd_node *) l;
-
-				// Add trailing YAML line (if present) *after* we parse the metadata block
-				if (ll && (ll->type == LINE_SETEXT_2)) {
-					ll->type = LINE_YAML;
-					l = (mmd_line_node *) mmd_node_feed_chain(m, ll);
-				}
-			}
-
-			break;
-
-		case LINE_META:
-			m = block_meta((mmd_node **) &l, p);
-			mmd_parse_meta_block(&text[m->start], m->len, r);
-			break;
-
-		default:
-			break;
-	}
-
-	if (m) {
-		r->meta_end = m->start + m->len;
-	}
-
-	return m;
 }
 
 
