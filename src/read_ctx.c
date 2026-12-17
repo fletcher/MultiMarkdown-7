@@ -248,7 +248,7 @@ void read_ctx_reset(read_ctx * c, uint32_t options) {
 			file_path_free(f);
 		}
 
-		HASH_ITER(hh, c->failed_file_hash, f, f_tmp) {
+		HASH_ITER(hh, c->transclusion_hash, f, f_tmp) {
 			HASH_DEL(c->transclusion_hash, f);
 			file_path_free(f);
 		}
