@@ -295,7 +295,9 @@ void text_buffer_replace_range(text_buffer * b, size_t pos, size_t len, const ch
 		memmove((void *)(b->text + pos + replacement_len), b->text + pos + len, b->len - pos - len);
 
 		// Insert new string at designated position
-		memcpy((void *)(b->text + pos), replacement, replacement_len);
+		if (replacement_len) {
+			memcpy((void *)(b->text + pos), replacement, replacement_len);
+		}
 
 		// Adjust b->len
 		b->len += replacement_len - len;

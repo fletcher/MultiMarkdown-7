@@ -599,6 +599,12 @@ int main(int argc, char * const argv[]) {
 							r = mmd_extract_filename(argv[optind], options, NULL, source_path, NULL);
 						}
 
+						if (!r) {
+							fprintf(stderr, "Cannot open '%s'\n", argv[optind]);
+							err = 1;
+							continue;
+						}
+
 						meta * m, * m_tmp;
 
 						if (meta_key[0] == '\0') {
@@ -647,6 +653,12 @@ int main(int argc, char * const argv[]) {
 							r = mmd_extract_filename(argv[optind], options, NULL, NULL, NULL);
 						} else {
 							r = mmd_extract_filename(argv[optind], options, NULL, source_path, NULL);
+						}
+
+						if (!r) {
+							fprintf(stderr, "Cannot open '%s'\n", argv[optind]);
+							err = 1;
+							continue;
 						}
 
 						fprintf(stdout, "%s\n", argv[optind]);
