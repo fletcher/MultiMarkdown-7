@@ -320,7 +320,7 @@ struct map_block {
 
 
 /// AST node types
-enum node_types {
+enum node_type {
 	// Line types (1-63)
 	LINE_ATX_1 = 1,
 	LINE_ATX_2,
