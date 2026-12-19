@@ -207,6 +207,10 @@ static void check_run(text_buffer * out, write_ctx * w) {
 	if (w->run_attributes) {
 		mmd_print_const(out, "<w:rPr>");
 
+		if (w->run_attributes & ATTR_CODE) {
+			mmd_print_const(out, "<w:rStyle w:val=\"Code\"/>");
+		}
+
 		if (w->run_attributes & ATTR_STRONG) {
 			mmd_print_const(out, "<w:b/>");
 		}
@@ -406,6 +410,27 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			if ((*t)->next && (*t)->next->type == TOKEN_SUBSCRIPT) {
 				(*t) = (*t)->next;
 			}
+
+			break;
+		}
+
+		case TOKEN_PAIR_BACKTICK: {
+			close_run(out, w);
+			enum run_attr prev = w->run_attributes;
+
+			w->run_attributes |= ATTR_CODE;
+
+			if ((*t)->child) {
+				check_run(out, w);
+				export_docx_raw_text(&text[(*t)->child->start], (*t)->child->tail->start + (*t)->child->tail->len - (*t)->child->start, out);
+			}
+
+			text_buffer_trim_trailing_whitespace(out);
+
+			close_run(out, w);
+			w->run_attributes = prev;
+
+			(*t) = (*t)->next;
 
 			break;
 		}
@@ -664,6 +689,12 @@ static char * styles(void) {
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
 					 "		<w:sz w:val=\"36\"/>\n" \
+					 "		</w:rPr>\n" \
+					 "	</w:style>\n" \
+					 "	<w:style w:type=\"character\" w:styleId=\"Code\">\n" \
+					 "		<w:name w:val=\"Code\"/>\n" \
+					 "		<w:rPr>\n" \
+					 "		<w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n" \
 					 "		</w:rPr>\n" \
 					 "	</w:style>\n" \
 					 "</w:styles>\n"

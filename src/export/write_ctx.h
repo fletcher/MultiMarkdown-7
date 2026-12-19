@@ -50,6 +50,7 @@ enum run_attr {
 	ATTR_STRONG		= 1 << 1,
 	ATTR_SUPER		= 1 << 2,
 	ATTR_SUB		= 1 << 3,
+	ATTR_CODE		= 1 << 4,
 };
 
 
