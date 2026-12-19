@@ -648,6 +648,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 					// This is raw source
 					if (raw_filter_matches_format(lang, FORMAT_DOCX)) {
 						mmd_print_const(out, "<w:p>");
+						add_paragraph_properties(out, w, NULL);
 
 						w->padding = 0;
 
