@@ -537,10 +537,10 @@ int read_ctx_store_meta(read_ctx * c, meta * m) {
 						c->quotes_language = QUOTES_GERMAN;
 					} else if ((strncmp(m->value, "spanish", 7) == 0) ||
 							   (strncmp(m->value, "es", 2) == 0)) {
-						c->quotes_language = QUOTES_DUTCH;
+						c->quotes_language = QUOTES_SPANISH;
 					} else if ((strncmp(m->value, "swedish", 7) == 0) ||
 							   (strncmp(m->value, "sv", 2) == 0)) {
-						c->quotes_language = QUOTES_DUTCH;
+						c->quotes_language = QUOTES_SWEDISH;
 					} else {
 						c->quotes_language = QUOTES_ENGLISH;
 					}
