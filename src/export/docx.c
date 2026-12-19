@@ -243,6 +243,8 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			}
 
 			if (rule.descent == VERBATIM) {
+				check_run(out, w);
+				check_text(out, w);
 				// Default to printing token
 				text_buffer_append_text(out, &text[(*t)->start], (*t)->len);
 			}
