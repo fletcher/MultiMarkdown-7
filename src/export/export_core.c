@@ -1270,6 +1270,14 @@ int raw_filter_matches_format(const char * pattern, int format) {
 				}
 
 				break;
+
+			case FORMAT_DOCX:
+			case FORMAT_DOCX_FLAT:
+				if (strncmp("{=docx}", pattern, 6) == 0) {
+					return 1;
+				}
+
+				break;
 		}
 	}
 

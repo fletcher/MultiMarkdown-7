@@ -416,6 +416,27 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 		case TOKEN_PAIR_BACKTICK: {
 			close_run(out, w);
+
+			if (!(options & MMD_OPTION_COMPATIBILITY)) {
+				if ((*t)->next && (*t)->next->next && ((*t)->next->next->type == TOKEN_PAIR_BRACE)) {
+					mmd_node * n = (*t)->next->next;
+
+					if (strncmp(&text[n->start], "{=", 2) == 0) {
+						if (raw_filter_matches_format(&text[n->start], FORMAT_DOCX)) {
+							// Raw text that should be included for DOCX format
+
+							if ((*t)->child) {
+								export_docx_raw_text(&text[(*t)->child->start], (*t)->child->tail->start + (*t)->child->tail->len - (*t)->child->start, out);
+							}
+
+						}
+
+						(*t) = n->next;
+						break;
+					}
+				}
+			}
+
 			enum run_attr prev = w->run_attributes;
 
 			w->run_attributes |= ATTR_CODE;
