@@ -91,6 +91,7 @@ typedef struct {
 } docx_parse_rule;
 
 static docx_parse_rule rules[256] = {
+	[BLOCK_BLOCKQUOTE]				= { 2, 0, 0, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>", 1, DESCEND_CHILD, 1, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_CODE_INDENTED]			= { 2, 0, 0, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>", 0, DESCEND_LINES_RAW, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_PARA]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 
@@ -332,8 +333,19 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 	}
 
 	switch ((*t)->type) {
-		// Ignore these completely
 		case TOKEN_ATX_MARKER:
+		case TOKEN_BLOCKQUOTE_MARKER:
+		case TOKEN_CITATION_MARKER:
+		case TOKEN_DEFLIST_COLON:
+		case TOKEN_GLOSSARY_MARKER:
+		case TOKEN_LIST_MARKER:
+		case TOKEN_FOOTNOTE_MARKER:
+		case OBJECT_REPLACEMENT_CHARACTER:
+		case CODE_FENCE_LINE:
+		case TOKEN_EOF:
+		case TOKEN_MANUAL_LABEL:
+		case TOKEN_TABLE_DIVIDER:
+			// Ignore these completely
 			break;
 
 		case TOKEN_ESCAPED_CHARACTER:
@@ -646,6 +658,12 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 				w->padding = rule.pre_descent_padding;
 			}
 
+			switch (b->type) {
+				case BLOCK_BLOCKQUOTE:
+					w->in_recursive = true;
+					break;
+			}
+
 			if (rule.descent & DESCEND_CHILD) {
 				export_docx_blocks(b->child, &text[b->start], out, r, w, options);
 			}
@@ -668,6 +686,12 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 
 			if (rule.descent & DESCEND_RAW) {
 
+			}
+
+			switch (b->type) {
+				case BLOCK_BLOCKQUOTE:
+					w->in_recursive = false;
+					break;
 			}
 
 			close_run(out, w);
