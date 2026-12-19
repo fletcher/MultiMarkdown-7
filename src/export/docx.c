@@ -91,7 +91,6 @@ typedef struct {
 } docx_parse_rule;
 
 static docx_parse_rule rules[256] = {
-	[BLOCK_BLOCKQUOTE]				= { 2, 0, 0, NULL, 1, DESCEND_CHILD, 1, NULL, 0, 0, 0, 0 },
 	[BLOCK_CODE_INDENTED]			= { 2, 0, 0, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>", 0, DESCEND_LINES_RAW, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_PARA]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 
@@ -672,6 +671,10 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 				w->padding = rule.pre_descent_padding;
 			}
 
+			if (b->type == BLOCK_PARA && w->blockquote_depth) {
+				mmd_print_const(out, "<w:pPr><w:pStyle w:val=\"BlockQuote\"/></w:pPr>");
+			}
+
 			// switch (b->type) {
 			// 	case BLOCK_BLOCKQUOTE:
 			// 		w->in_recursive = true;
@@ -869,6 +872,13 @@ static char * styles(void) {
 					 "		<w:rPr>\n" \
 					 "		<w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n" \
 					 "		</w:rPr>\n" \
+					 "	</w:style>\n" \
+					 "	<w:style w:type=\"paragraph\" w:styleId=\"BlockQuote\">\n" \
+					 "		<w:name w:val=\"Block Quote\"/>\n" \
+					 "		<w:basedOn w:val=\"Normal\"/>\n" \
+					 "		<w:pPr>\n" \
+					 "		<w:ind w:left=\"360\" w:right=\"360\"/>\n" \
+					 "		</w:pPr>\n" \
 					 "	</w:style>\n" \
 					 "</w:styles>\n"
 					);
