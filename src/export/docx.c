@@ -182,6 +182,17 @@ static void export_docx_raw_char(char c, text_buffer * out) {
 }
 
 
+static void export_docx_raw_text(const char * text, size_t len, text_buffer * out) {
+	const char * stop = text + len;
+
+	while (text < stop) {
+		export_docx_raw_char(*text, out);
+
+		text++;
+	}
+}
+
+
 /// Open a new <w:r> if needed
 static void check_run(text_buffer * out, write_ctx * w) {
 	if (w->in_run) {
@@ -307,6 +318,10 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			}
 
 			break;			
+
+		case TOKEN_HTML_ENTITY:
+			export_docx_raw_text(&text[(*t)->start], (*t)->len, out);
+			break;
 
 		default:
 			if (rule.prefix) {
