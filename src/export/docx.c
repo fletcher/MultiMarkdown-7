@@ -100,8 +100,13 @@ static docx_parse_rule rules[256] = {
 	[TOKEN_ELLIPSIS]				= { 0, 1, 1, "&#8230;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
 	[TOKEN_AMPERSAND]				= { 0, 1, 1, "&amp;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
 	[TOKEN_AMPERSAND_LONG]			= { 0, 1, 1, "&amp;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
-	[TOKEN_NBSP]					= { 0, 1, 1, "&nbsp;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_NBSP]					= { 0, 1, 1, "&#160;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
 	[TOKEN_QUOTE_DOUBLE]			= { 0, 1, 1, "&quot;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+
+	[TOKEN_PAIR_PAREN]				= { 0, 1, 1, "(", 0, DESCEND_CHILD, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_PAIR_BRACE]				= { 0, 1, 1, "{", 0, DESCEND_CHILD, 0, NULL, 0, 0, 0, 0 },
+
+	[TOKEN_ESCAPED_CHARACTER]		= { 0, 1, 1, NULL, 0, NONE, 0, NULL, 0, 0, 0, 0 },
 	[TOKEN_TEXT]					= { 2, 1, 1, NULL, 0, 0, 0, NULL, 0, 0, 0, 0 },
 	[TOKEN_TEXT_WHITESPACE]			= { 0, 1, 1, " ", 0, NONE, 0, NULL, 0, 0, 0, 0 },
 };
@@ -172,17 +177,22 @@ static void check_text(text_buffer * out, write_ctx * w) {
 		return;
 	}
 
-	mmd_print_const(out, "<w:t>");
+	mmd_print_const(out, "<w:t xml:space=\"preserver\">");
 	w->in_text = true;
 }
 
 
-/// Close <w:r> if one is open
-static void close_run(text_buffer * out, write_ctx * w) {
+// Close <w:t> if one is open
+static void close_text(text_buffer * out, write_ctx * w) {
 	if (w->in_text) {
 		mmd_print_const(out, "</w:t>");
 		w->in_text = false;
 	}
+}
+
+/// Close <w:r> if one is open
+static void close_run(text_buffer * out, write_ctx * w) {
+	close_text(out, w);
 
 	if (w->in_run) {
 		mmd_print_const(out, "</w:r>");
