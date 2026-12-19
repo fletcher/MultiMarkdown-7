@@ -112,6 +112,28 @@ static docx_parse_rule rules[256] = {
 };
 
 
+static smart_quote single_quotes[16] = {
+	[QUOTES_ENGLISH]			= { "&#8216;", "&#8217;", 0, 0 },
+	[QUOTES_DUTCH]				= { "&#8216;", "&#8217;", 0, 0 },
+	[QUOTES_SWEDISH]			= { "&#8217;", "&#8217;", 0, 0 },
+	[QUOTES_FRENCH]				= { "&#39;", "&#8217;", 0, 0 },
+	[QUOTES_GERMAN]				= { "&#8218;", "&#8216;", 0, 0 },
+	[QUOTES_GERMAN_GUILLEMETS]	= { "&#8250;", "&#8249;", 0, 0 },
+	[QUOTES_SPANISH]			= { "&#8216;", "&#8217;", 0, 0 },
+};
+
+
+static smart_quote double_quotes[16] = {
+	[QUOTES_ENGLISH]			= { "&#8220;", "&#8221;", 0, 0 },
+	[QUOTES_DUTCH]				= { "&#8222;", "&#8221;", 0, 0 },
+	[QUOTES_SWEDISH]			= { "&#8221;", "&#8221;", 0, 0 },
+	[QUOTES_FRENCH]				= { "&#171;", "&#187;", 0, 0 },
+	[QUOTES_GERMAN]				= { "&#8222;", "&#8220;", 0, 0 },
+	[QUOTES_GERMAN_GUILLEMETS]	= { "&#187;", "&#171;", 0, 0 },
+	[QUOTES_SPANISH]			= { "&#171;", "&#187;", 0, 0 },
+};
+
+
 static smart_quote headers_compat[6] = {
 	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr>", "</w:p>", 0, 0  },
 	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading2\"/></w:pPr>", "</w:p>", 0, 0  },
@@ -219,6 +241,41 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 		case TOKEN_ESCAPED_CHARACTER:
 			export_docx_raw_char(text[(*t)->start + 1], out);
+			break;
+
+		case TOKEN_PAIR_QUOTE_DOUBLE:
+			check_run(out,w);
+			check_text(out,w);
+
+			if (options & MMD_OPTION_COMPATIBILITY) {
+				mmd_print_const(out, "&quot;");
+				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+				mmd_print_const(out, "&quot;");
+			} else {
+				text_buffer_append_text(out, double_quotes[(int)r->quotes_language].opener, double_quotes[(int)r->quotes_language].opener_len);
+				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+				text_buffer_append_text(out, double_quotes[(int)r->quotes_language].closer, double_quotes[(int)r->quotes_language].closer_len);
+			}
+
+			(*t) = (*t)->next;
+			break;
+
+		case TOKEN_PAIR_QUOTE_SINGLE:
+			check_run(out,w);
+			check_text(out,w);
+
+
+			if (options & MMD_OPTION_COMPATIBILITY) {
+				text_buffer_append_c(out, '\'');
+				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+				text_buffer_append_c(out, '\'');
+			} else {
+				text_buffer_append_text(out, single_quotes[(int)r->quotes_language].opener, single_quotes[(int)r->quotes_language].opener_len);
+				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+				text_buffer_append_text(out, single_quotes[(int)r->quotes_language].closer, single_quotes[(int)r->quotes_language].closer_len);
+			}
+
+			(*t) = (*t)->next;
 			break;
 
 		default:
@@ -513,6 +570,8 @@ void precalculate_docx_rules(docx_parse_rule * rules, int n) {
 
 void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * r, uint32_t options, const char * source_path) {
 	precalculate_docx_rules(rules, sizeof(rules) / sizeof(rules[0]));
+	precalculate_quotes(single_quotes, sizeof(single_quotes) / sizeof((single_quotes[0])));
+	precalculate_quotes(double_quotes, sizeof(double_quotes) / sizeof(double_quotes[0]));
 
 	precalculate_quotes(headers, sizeof(headers) / sizeof(headers[0]));
 	precalculate_quotes(headers_compat, sizeof(headers_compat) / sizeof(headers_compat[0]));
