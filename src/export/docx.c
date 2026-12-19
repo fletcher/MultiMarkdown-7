@@ -640,13 +640,16 @@ static char * styles(void) {
 					 "	<w:style w:type=\"paragraph\" w:styleId=\"Normal\" w:default=\"1\">\n" \
 					 "		<w:name w:val=\"Normal\"/>\n" \
 					 "		<w:qFormat/>\n" \
+					 "		<w:pPr>\n" \
+					 "		<w:spacing w:after=\"160\"/>\n" \
+					 "		</w:pPr>\n" \
 					 "	</w:style>\n" \
 					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading1\">\n" \
 					 "		<w:name w:val=\"Heading 1\"/>\n" \
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
 					 "		<w:outlineLvl w:val=\"0\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
@@ -658,7 +661,7 @@ static char * styles(void) {
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
 					 "		<w:outlineLvl w:val=\"1\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
@@ -670,7 +673,7 @@ static char * styles(void) {
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
 					 "		<w:outlineLvl w:val=\"2\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
@@ -682,7 +685,7 @@ static char * styles(void) {
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
 					 "		<w:outlineLvl w:val=\"3\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
@@ -694,7 +697,7 @@ static char * styles(void) {
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
 					 "		<w:outlineLvl w:val=\"4\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
@@ -706,7 +709,7 @@ static char * styles(void) {
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
 					 "		<w:outlineLvl w:val=\"5\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
