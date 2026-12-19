@@ -775,6 +775,13 @@ static char * styles(void) {
 					 "		<w:name w:val=\"Code Block\"/>\n" \
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:pPr>\n" \
+					 "		<w:tabs>\n" \
+					 "			<w:tab w:val=\"left\" w:pos=\"720\"/>\n" \
+					 "			<w:tab w:val=\"left\" w:pos=\"1080\"/>\n" \
+					 "			<w:tab w:val=\"left\" w:pos=\"1440\"/>\n" \
+					 "			<w:tab w:val=\"left\" w:pos=\"1800\"/>\n" \
+					 "			<w:tab w:val=\"left\" w:pos=\"2160\"/>\n" \
+					 "		</w:tabs>\n" \
 					 "		<w:ind w:left=\"360\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
