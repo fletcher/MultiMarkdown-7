@@ -199,6 +199,8 @@ static void check_text(text_buffer * out, write_ctx * w) {
 		return;
 	}
 
+	check_run(out, w);
+
 	mmd_print_const(out, "<w:t xml:space=\"preserve\">");
 	w->in_text = true;
 }
@@ -257,7 +259,6 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			break;
 
 		case TOKEN_PAIR_QUOTE_DOUBLE:
-			check_run(out,w);
 			check_text(out,w);
 
 			if (options & MMD_OPTION_COMPATIBILITY) {
@@ -274,7 +275,6 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			break;
 
 		case TOKEN_PAIR_QUOTE_SINGLE:
-			check_run(out,w);
 			check_text(out,w);
 
 
@@ -290,6 +290,22 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 			(*t) = (*t)->next;
 			break;
+
+		case TOKEN_LINEBREAK:
+			if ((*t)->next) {
+				check_text(out, w);
+				mmd_print_const(out, "<w:br/>");
+			}
+
+			break;
+
+		case TOKEN_NL:
+			if ((*t)->next) {
+				check_text(out, w);
+				text_buffer_append_c(out, ' ');
+			}
+
+			break;			
 
 		default:
 			if (rule.prefix) {
@@ -313,7 +329,6 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			}
 
 			if (rule.descent == VERBATIM) {
-				check_run(out, w);
 				check_text(out, w);
 				// Default to printing token
 				text_buffer_append_text(out, &text[(*t)->start], (*t)->len);
