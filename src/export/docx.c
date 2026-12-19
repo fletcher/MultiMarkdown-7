@@ -672,7 +672,15 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			}
 
 			if (b->type == BLOCK_PARA && w->blockquote_depth) {
-				mmd_print_const(out, "<w:pPr><w:pStyle w:val=\"BlockQuote\"/></w:pPr>");
+				mmd_print_const(out, "<w:pPr><w:pStyle w:val=\"BlockQuote\"/>");
+
+				if (w->blockquote_depth > 1) {
+					int indent = 360 * w->blockquote_depth;
+
+					text_buffer_append_printf(out, "<w:ind w:left=\"%d\" w:right=\"%d\"/>", indent, indent);
+				}
+
+				mmd_print_const(out, "</w:pPr>");
 			}
 
 			// switch (b->type) {
