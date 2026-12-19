@@ -404,17 +404,19 @@ static char * styles(void) {
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
 					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:outlineLvl w:val=\"0\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
 					 "		<w:sz w:val=\"36\"/>\n" \
 					 "		</w:rPr>\n" \
 					 "	</w:style>\n" \
 					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading2\">\n" \
-					 "		<w:name w:val=\"Heading 2 \"/>\n" \
+					 "		<w:name w:val=\"Heading 2\"/>\n" \
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
 					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:outlineLvl w:val=\"1\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
 					 "		<w:sz w:val=\"36\"/>\n" \
@@ -426,6 +428,7 @@ static char * styles(void) {
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
 					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:outlineLvl w:val=\"2\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
 					 "		<w:sz w:val=\"36\"/>\n" \
@@ -437,6 +440,7 @@ static char * styles(void) {
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
 					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:outlineLvl w:val=\"3\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
 					 "		<w:sz w:val=\"36\"/>\n" \
@@ -448,6 +452,7 @@ static char * styles(void) {
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
 					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:outlineLvl w:val=\"4\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
 					 "		<w:sz w:val=\"36\"/>\n" \
@@ -459,6 +464,7 @@ static char * styles(void) {
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
 					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		<w:outlineLvl w:val=\"5\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
 					 "		<w:sz w:val=\"36\"/>\n" \
