@@ -215,6 +215,14 @@ static void check_run(text_buffer * out, write_ctx * w) {
 			mmd_print_const(out, "<w:i/>");
 		}
 
+		if (w->run_attributes & ATTR_SUPER) {
+			mmd_print_const(out, "<w:vertAlign w:val=\"superscript\"/>");
+		}
+
+		if (w->run_attributes & ATTR_SUB) {
+			mmd_print_const(out, "<w:vertAlign w:val=\"subscript\"/>");
+		}
+
 		mmd_print_const(out, "</w:rPr>");
 	}
 
@@ -363,6 +371,49 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			(*t) = (*t)->next;
 			break;
 		}
+
+		case TOKEN_PAIR_SUPERSCRIPT: {
+			close_run(out, w);
+			enum run_attr prev = w->run_attributes;
+
+			w->run_attributes |= ATTR_SUPER;
+			w->run_attributes &= ~ATTR_SUB;
+
+			export_docx_tokens((*t)->child, text, len, out, r, w, options);
+
+			close_run(out, w);
+			w->run_attributes = prev;	
+
+			if ((*t)->next && (*t)->next->type == TOKEN_SUPERSCRIPT) {
+				(*t) = (*t)->next;
+			}
+		}
+
+		case TOKEN_SUPERSCRIPT:
+			text_buffer_append_text(out, &text[(*t)->start], (int)(*t)->len);
+			break;
+
+		case TOKEN_PAIR_SUBSCRIPT: {
+			close_run(out, w);
+			enum run_attr prev = w->run_attributes;
+
+			w->run_attributes |= ATTR_SUB;
+			w->run_attributes &= ~ATTR_SUPER;
+
+			export_docx_tokens((*t)->child, text, len, out, r, w, options);
+
+			close_run(out, w);
+			w->run_attributes = prev;	
+
+			if ((*t)->next && (*t)->next->type == TOKEN_SUBSCRIPT) {
+				(*t) = (*t)->next;
+			}
+		}
+
+		case TOKEN_SUBSCRIPT:
+			text_buffer_append_text(out, &text[(*t)->start], (int)(*t)->len);
+			break;
+
 
 		default:
 			if (rule.prefix) {
