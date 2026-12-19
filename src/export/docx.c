@@ -270,7 +270,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			break;
 
 		case TOKEN_PAIR_QUOTE_DOUBLE:
-			check_text(out,w);
+			check_text(out, w);
 
 			if (options & MMD_OPTION_COMPATIBILITY) {
 				mmd_print_const(out, "&quot;");
@@ -286,7 +286,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			break;
 
 		case TOKEN_PAIR_QUOTE_SINGLE:
-			check_text(out,w);
+			check_text(out, w);
 
 
 			if (options & MMD_OPTION_COMPATIBILITY) {
@@ -317,7 +317,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 				text_buffer_append_c(out, ' ');
 			}
 
-			break;			
+			break;
 
 		case TOKEN_HTML_ENTITY:
 			check_text(out, w);
