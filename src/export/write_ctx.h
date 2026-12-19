@@ -57,6 +57,7 @@ struct write_ctx {
 	short			skip_blocks;
 
 	bool			in_run;
+	bool			in_text;
 	enum run_attr	run_attributes;
 
 	bool			in_recursive;

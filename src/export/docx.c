@@ -74,6 +74,7 @@ typedef struct {
 	char			padding;
 
 	int 			check_run;
+	int 			check_text;
 
 	const char *	prefix;
 	int 			pre_descent_padding;
@@ -89,10 +90,20 @@ typedef struct {
 } docx_parse_rule;
 
 static docx_parse_rule rules[256] = {
-	[BLOCK_PARA]					= { 2, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
+	[BLOCK_PARA]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 
-	[TOKEN_TEXT]					= { 2, 1, "<w:t>", 0, 0, 0, "</w:t>", 0, 0, 0, 0 },
-	[TOKEN_TEXT_WHITESPACE]			= { 0, 1, "<w:t> ", 0, NONE, 0, "</w:t>", 0, 0, 0, 0 },
+	[TOKEN_ANGLE_LEFT]				= { 0, 1, 1, "&lt;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_ANGLE_RIGHT]				= { 0, 1, 1, "&gt;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_APOSTROPHE]				= { 0, 1, 1, "&#8217;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_DASH_M]					= { 0, 1, 1, "&#8212;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_DASH_N]					= { 0, 1, 1, "&#8211;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_ELLIPSIS]				= { 0, 1, 1, "&#8230;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_AMPERSAND]				= { 0, 1, 1, "&amp;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_AMPERSAND_LONG]			= { 0, 1, 1, "&amp;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_NBSP]					= { 0, 1, 1, "&nbsp;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_QUOTE_DOUBLE]			= { 0, 1, 1, "&quot;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_TEXT]					= { 2, 1, 1, NULL, 0, 0, 0, NULL, 0, 0, 0, 0 },
+	[TOKEN_TEXT_WHITESPACE]			= { 0, 1, 1, " ", 0, NONE, 0, NULL, 0, 0, 0, 0 },
 };
 
 
@@ -115,6 +126,35 @@ static smart_quote headers[6] = {
 };
 
 
+/// Special characters
+static void export_docx_raw_char(char c, text_buffer * out) {
+	switch (c) {
+		case '&':
+			mmd_print_const(out, "&amp;");
+			break;
+
+		case '<':
+			mmd_print_const(out, "&lt;");
+			break;
+
+		case '>':
+			mmd_print_const(out, "&gt;");
+			break;
+
+		case '"':
+			mmd_print_const(out, "&quot;");
+			break;
+
+		case '\r':
+			break;
+
+		default:
+			text_buffer_append_c(out, c);
+			break;
+	}
+}
+
+
 /// Open a new <w:r> if needed
 static void check_run(text_buffer * out, write_ctx * w) {
 	if (w->in_run) {
@@ -126,8 +166,24 @@ static void check_run(text_buffer * out, write_ctx * w) {
 }
 
 
+// Open a new <w:t> if needed
+static void check_text(text_buffer * out, write_ctx * w) {
+	if (w->in_text) {
+		return;
+	}
+
+	mmd_print_const(out, "<w:t>");
+	w->in_text = true;
+}
+
+
 /// Close <w:r> if one is open
 static void close_run(text_buffer * out, write_ctx * w) {
+	if (w->in_text) {
+		mmd_print_const(out, "</w:t>");
+		w->in_text = false;
+	}
+
 	if (w->in_run) {
 		mmd_print_const(out, "</w:r>");
 		w->in_run = false;
@@ -142,9 +198,17 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 		check_run(out, w);
 	}
 
+	if (rule.check_text) {
+		check_text(out, w);
+	}
+
 	switch ((*t)->type) {
 		// Ignore these completely
 		case TOKEN_ATX_MARKER:
+			break;
+
+		case TOKEN_ESCAPED_CHARACTER:
+			export_docx_raw_char(text[(*t)->start + 1], out);
 			break;
 
 		default:
