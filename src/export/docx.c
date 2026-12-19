@@ -421,7 +421,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			w->run_attributes |= ATTR_CODE;
 
 			if ((*t)->child) {
-				check_run(out, w);
+				check_text(out, w);
 				export_docx_raw_text(&text[(*t)->child->start], (*t)->child->tail->start + (*t)->child->tail->len - (*t)->child->start, out);
 			}
 
