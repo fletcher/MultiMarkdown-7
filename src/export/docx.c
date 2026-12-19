@@ -275,7 +275,7 @@ static void export_docx_line_raw(mmd_line_node * l, const char * text, text_buff
 	}
 
 	text += l->general.start;
-	size_t len = l->c_len;
+	size_t len = l->general.len;
 
 	while (len && (text[len - 1] == '\n' || text[len - 1] == '\r')) {
 		len--;
@@ -647,6 +647,8 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 				if (strncmp("{=", lang, 2) == 0) {
 					// This is raw source
 					if (raw_filter_matches_format(lang, FORMAT_DOCX)) {
+						mmd_print_const(out, "<w:p>");
+
 						w->padding = 0;
 
 						if (w->in_recursive) {
@@ -656,6 +658,9 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 						}
 
 						w->padding = 1;
+
+						close_run(out, w);
+						mmd_print_const(out, "</w:p>");
 					}
 
 					free(lang);
@@ -676,6 +681,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 				export_docx_lines_raw((mmd_line_node *)b->child, &text[b->start], out, w);
 			}
 
+			close_run(out, w);
 			mmd_print_const(out, "</w:p>");
 			w->padding = 0;
 		}
