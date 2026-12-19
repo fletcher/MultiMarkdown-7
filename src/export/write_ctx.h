@@ -63,6 +63,8 @@ struct write_ctx {
 	bool			in_text;
 	enum run_attr	run_attributes;
 
+	int 			blockquote_depth;
+
 	bool			in_recursive;
 	bool			in_definition_list;
 	bool			in_endnote;

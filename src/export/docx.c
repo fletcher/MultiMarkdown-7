@@ -91,7 +91,7 @@ typedef struct {
 } docx_parse_rule;
 
 static docx_parse_rule rules[256] = {
-	[BLOCK_BLOCKQUOTE]				= { 2, 0, 0, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>", 1, DESCEND_CHILD, 1, "</w:p>", 0, 0, 0, 0 },
+	[BLOCK_BLOCKQUOTE]				= { 2, 0, 0, NULL, 1, DESCEND_CHILD, 1, NULL, 0, 0, 0, 0 },
 	[BLOCK_CODE_INDENTED]			= { 2, 0, 0, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>", 0, DESCEND_LINES_RAW, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_PARA]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 
@@ -611,6 +611,20 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 		}
 		break;
 
+		case BLOCK_BLOCKQUOTE: {
+			bool prev = w->in_recursive;
+
+			w->in_recursive = true;
+			w->blockquote_depth++;
+
+			export_docx_blocks(b->child, &text[b->start], out, r, w, options);
+
+			w->blockquote_depth--;
+			w->in_recursive = prev;
+			
+			break;
+		}
+
 		case BLOCK_CODE_FENCED: {
 			char * lang = copy_fence_language_specificer(&text[b->start]);
 
@@ -658,11 +672,11 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 				w->padding = rule.pre_descent_padding;
 			}
 
-			switch (b->type) {
-				case BLOCK_BLOCKQUOTE:
-					w->in_recursive = true;
-					break;
-			}
+			// switch (b->type) {
+			// 	case BLOCK_BLOCKQUOTE:
+			// 		w->in_recursive = true;
+			// 		break;
+			// }
 
 			if (rule.descent & DESCEND_CHILD) {
 				export_docx_blocks(b->child, &text[b->start], out, r, w, options);
@@ -688,11 +702,11 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 
 			}
 
-			switch (b->type) {
-				case BLOCK_BLOCKQUOTE:
-					w->in_recursive = false;
-					break;
-			}
+			// switch (b->type) {
+			// 	case BLOCK_BLOCKQUOTE:
+			// 		w->in_recursive = false;
+			// 		break;
+			// }
 
 			close_run(out, w);
 
