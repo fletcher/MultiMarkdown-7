@@ -64,6 +64,7 @@
 
 
 #define F(i,n) for(int i= 0;i<n;i++)
+#define Fs(i,n) for(size_t i= 0;i<n;i++)
 
 
 static void export_docx_tokens(mmd_node * t, const char * text, size_t len, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options);
@@ -280,8 +281,16 @@ static void export_docx_line_raw_content(mmd_line_node * l, const char * text, t
 		len--;
 	}
 
-	check_text(out, w);
-	export_docx_raw_text(text, len, out);
+	Fs(i, len) {
+		if (text[i] == '\t') {
+			check_run(out, w);
+			close_text(out, w);
+			mmd_print_const(out, "<w:tab/>");
+		} else {
+			check_text(out, w);
+			export_docx_raw_char(text[i], out);
+		}
+	}
 }
 
 
