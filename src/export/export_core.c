@@ -1241,7 +1241,7 @@ int raw_filter_matches_format(const char * pattern, int format) {
 	} else {
 		switch (format) {
 			case FORMAT_HTML:
-				if (strncmp("{=html}", pattern, 6) == 0) {
+				if (strncmp("{=html}", pattern, 7) == 0) {
 					return 1;
 				}
 
@@ -1249,14 +1249,14 @@ int raw_filter_matches_format(const char * pattern, int format) {
 
 			case FORMAT_ODT:
 			case FORMAT_FODT:
-				if (strncmp("{=odt}", pattern, 5) == 0) {
+				if (strncmp("{=odt}", pattern, 6) == 0) {
 					return 1;
 				}
 
 				break;
 
 			case FORMAT_EPUB:
-				if (strncmp("{=epub}", pattern, 6) == 0) {
+				if (strncmp("{=epub}", pattern, 7) == 0) {
 					return 1;
 				}
 
@@ -1265,7 +1265,7 @@ int raw_filter_matches_format(const char * pattern, int format) {
 			case FORMAT_BEAMER:
 			case FORMAT_LTX_TALK:
 			case FORMAT_LATEX:
-				if (strncmp("{=latex}", pattern, 7) == 0) {
+				if (strncmp("{=latex}", pattern, 8) == 0) {
 					return 1;
 				}
 
@@ -1273,7 +1273,7 @@ int raw_filter_matches_format(const char * pattern, int format) {
 
 			case FORMAT_DOCX:
 			case FORMAT_DOCX_FLAT:
-				if (strncmp("{=docx}", pattern, 6) == 0) {
+				if (strncmp("{=docx}", pattern, 7) == 0) {
 					return 1;
 				}
 
