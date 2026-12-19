@@ -293,7 +293,8 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 		case TOKEN_LINEBREAK:
 			if ((*t)->next) {
-				check_text(out, w);
+				check_run(out, w);
+				close_text(out, w);
 				mmd_print_const(out, "<w:br/>");
 			}
 
