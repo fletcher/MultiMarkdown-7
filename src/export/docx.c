@@ -91,7 +91,7 @@ typedef struct {
 } docx_parse_rule;
 
 static docx_parse_rule rules[256] = {
-	[BLOCK_CODE_INDENTED]			= { 2, 0, 0, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>", 0, DESCEND_LINES_RAW, 0, "</w:p>", 0, 0, 0, 0 },
+	[BLOCK_CODE_INDENTED]			= { 2, 0, 0, "<w:p>", 0, DESCEND_LINES_RAW, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_PARA]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 
 	[TOKEN_ANGLE_LEFT]				= { 0, 1, 1, "&lt;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
@@ -226,6 +226,29 @@ static void close_run(text_buffer * out, write_ctx * w) {
 		mmd_print_const(out, "</w:r>");
 		w->in_run = false;
 	}
+}
+
+
+/// Consolidate paragraph customization to handle indentation
+static void add_paragraph_properties(text_buffer * out, write_ctx * w, const char * style) {
+	int bq_depth = w->blockquote_depth;
+	bool quote = !style && bq_depth > 0;
+
+	if (!style && !quote) {
+		return;
+	}
+
+	mmd_print_const(out, "<w:pPr>");
+
+	text_buffer_append_printf(out, "<w:pStyle w:val=\"%s\"/>", quote ? "BlockQuote" : style);
+
+	if (quote && bq_depth > 1) {
+		int indent = 360 * bq_depth;
+
+		text_buffer_append_printf(out, "<w:ind w:left=\"%d\" w:right=\"%d\"/>", indent, indent);
+	}
+
+	mmd_print_const(out, "</w:pPr>");
 }
 
 
@@ -647,11 +670,11 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 					break;
 				}
 
-				mmd_print_const(out, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>");
 				free(lang);
-			} else {
-				mmd_print_const(out, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>");
 			}
+
+			mmd_print_const(out, "<w:p>");
+			add_paragraph_properties(out, w, "CodeBlock");
 
 			w->padding = 0;
 
@@ -671,16 +694,10 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 				w->padding = rule.pre_descent_padding;
 			}
 
-			if (b->type == BLOCK_PARA && w->blockquote_depth) {
-				mmd_print_const(out, "<w:pPr><w:pStyle w:val=\"BlockQuote\"/>");
-
-				if (w->blockquote_depth > 1) {
-					int indent = 360 * w->blockquote_depth;
-
-					text_buffer_append_printf(out, "<w:ind w:left=\"%d\" w:right=\"%d\"/>", indent, indent);
-				}
-
-				mmd_print_const(out, "</w:pPr>");
+			if (b->type == BLOCK_PARA) {
+				add_paragraph_properties(out, w, NULL);
+			} else if (b->type == BLOCK_CODE_INDENTED) {
+				add_paragraph_properties(out, w, "CodeBlock");
 			}
 
 			// switch (b->type) {
