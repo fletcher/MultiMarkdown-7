@@ -91,7 +91,6 @@ typedef struct {
 } docx_parse_rule;
 
 static docx_parse_rule rules[256] = {
-	[BLOCK_CODE_FENCED]				= { 2, 0, 0, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>", 0, DESCEND_LINES_RAW, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_CODE_INDENTED]			= { 2, 0, 0, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>", 0, DESCEND_LINES_RAW, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_PARA]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 
@@ -270,6 +269,52 @@ static void export_docx_raw_text(const char * text, size_t len, text_buffer * ou
 }
 
 
+static void export_docx_line_raw(mmd_line_node * l, const char * text, text_buffer * out, write_ctx * w) {
+	if (l->general.type == LINE_EMPTY) {
+		return;
+	}
+
+	text += l->general.start;
+	size_t len = l->c_len;
+
+	while (len && (text[len - 1] == '\n' || text[len - 1] == '\r')) {
+		len--;
+	}
+
+	Fs(i, len) {
+		if (text[i] == '\t') {
+			check_run(out, w);
+			close_text(out, w);
+			mmd_print_const(out, "<w:tab/>");
+		} else {
+			check_text(out, w);
+			export_docx_raw_char(text[i], out);
+		}
+	}
+}
+
+
+static void export_docx_lines_raw(mmd_line_node * l, const char * text, text_buffer * out, write_ctx * w) {
+	bool first = true;
+
+	while (l) {
+		if (l->general.type != CODE_FENCE_LINE) {
+			if (!first) {
+				check_run(out, w);
+				close_text(out, w);
+				mmd_print_const(out, "<w:br/>");
+			}
+
+			first = false;
+
+			export_docx_line_raw(l, text, out, w);
+		}
+
+		l = (mmd_line_node *) l->general.next;
+	}
+}
+
+
 static void export_docx_line_raw_content(mmd_line_node * l, const char * text, text_buffer * out, write_ctx * w) {
 	if (l->general.type == LINE_EMPTY) {
 		return;
@@ -436,7 +481,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			export_docx_tokens((*t)->child, text, len, out, r, w, options);
 
 			close_run(out, w);
-			w->run_attributes = prev;	
+			w->run_attributes = prev;
 
 			if ((*t)->next && (*t)->next->type == TOKEN_SUPERSCRIPT) {
 				(*t) = (*t)->next;
@@ -455,7 +500,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			export_docx_tokens((*t)->child, text, len, out, r, w, options);
 
 			close_run(out, w);
-			w->run_attributes = prev;	
+			w->run_attributes = prev;
 
 			if ((*t)->next && (*t)->next->type == TOKEN_SUBSCRIPT) {
 				(*t) = (*t)->next;
@@ -594,6 +639,47 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			w->padding = 0;
 		}
 		break;
+
+		case BLOCK_CODE_FENCED: {
+			char * lang = copy_fence_language_specificer(&text[b->start]);
+
+			if (lang) {
+				if (strncmp("{=", lang, 2) == 0) {
+					// This is raw source
+					if (raw_filter_matches_format(lang, FORMAT_DOCX)) {
+						w->padding = 0;
+
+						if (w->in_recursive) {
+							export_docx_lines_raw_content((mmd_line_node *)b->child, &text[b->start], out, w);
+						} else {
+							export_docx_lines_raw((mmd_line_node *)b->child, &text[b->start], out, w);
+						}
+
+						w->padding = 1;
+					}
+
+					free(lang);
+					break;
+				}
+
+				mmd_print_const(out, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>");
+				free(lang);
+			} else {
+				mmd_print_const(out, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>");
+			}
+
+			w->padding = 0;
+
+			if (w->in_recursive) {
+				export_docx_lines_raw_content((mmd_line_node *)b->child, &text[b->start], out, w);
+			} else {
+				export_docx_lines_raw((mmd_line_node *)b->child, &text[b->start], out, w);
+			}
+
+			mmd_print_const(out, "</w:p>");
+			w->padding = 0;
+		}
+			break;
 
 		default:
 			pad(out, rule.padding, w);
