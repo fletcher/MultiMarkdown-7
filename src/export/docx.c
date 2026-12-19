@@ -139,22 +139,13 @@ static smart_quote double_quotes[16] = {
 };
 
 
-static smart_quote headers_compat[6] = {
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr>", "</w:p>", 0, 0  },
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading2\"/></w:pPr>", "</w:p>", 0, 0  },
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading3\"/></w:pPr>", "</w:p>", 0, 0  },
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading4\"/></w:pPr>", "</w:p>", 0, 0  },
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading5\"/></w:pPr>", "</w:p>", 0, 0  },
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading6\"/></w:pPr>", "</w:p>", 0, 0  },
-};
-
-static smart_quote headers[6] = {
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading1\"/></w:pPr>", "</w:p>", 0, 0  },
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading2\"/></w:pPr>", "</w:p>", 0, 0  },
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading3\"/></w:pPr>", "</w:p>", 0, 0  },
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading4\"/></w:pPr>", "</w:p>", 0, 0  },
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading5\"/></w:pPr>", "</w:p>", 0, 0  },
-	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading6\"/></w:pPr>", "</w:p>", 0, 0  },
+static const char * headers[6] = {
+	"Heading1",
+	"Heading2",
+	"Heading3",
+	"Heading4",
+	"Heading5",
+	"Heading6"
 };
 
 
@@ -610,24 +601,21 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 
 			int level = b->type - BLOCK_H1 + read_ctx_get_header_level(r, FORMAT_DOCX);
 
-			if (options & MMD_OPTION_COMPATIBILITY) {
-				if ((level >= 0) && (level < 6)) {
-					text_buffer_append_text(out, headers_compat[level].opener, headers_compat[level].opener_len);
-				}
-			} else {
-				// TODO: Fix this
-				text_buffer_append_text(out, headers[level].opener, headers[level].opener_len);
+			if (level < 0) {
+				level = 0;
+			} else if (level > 5) {
+				level = 5;
 			}
+
+			mmd_print_const(out, "<w:p>");
+			add_paragraph_properties(out, w, headers[level]);
 
 			export_docx_tokens(b->content, &text[b->start], b->len, out, r, w, options);
 
 			text_buffer_trim_trailing_whitespace(out);
 
 			close_run(out, w);
-
-			if ((level >= 0) && (level < 6)) {
-				text_buffer_append_text(out, headers[level].closer, headers[level].closer_len);
-			}
+			mmd_print_const(out, "</w:p>");
 
 			w->padding = 0;
 		}
@@ -942,9 +930,6 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 	precalculate_docx_rules(rules, sizeof(rules) / sizeof(rules[0]));
 	precalculate_quotes(single_quotes, sizeof(single_quotes) / sizeof((single_quotes[0])));
 	precalculate_quotes(double_quotes, sizeof(double_quotes) / sizeof(double_quotes[0]));
-
-	precalculate_quotes(headers, sizeof(headers) / sizeof(headers[0]));
-	precalculate_quotes(headers_compat, sizeof(headers_compat) / sizeof(headers_compat[0]));
 
 	char * data;
 	size_t len;
