@@ -177,7 +177,7 @@ static void check_text(text_buffer * out, write_ctx * w) {
 		return;
 	}
 
-	mmd_print_const(out, "<w:t xml:space=\"preserver\">");
+	mmd_print_const(out, "<w:t xml:space=\"preserve\">");
 	w->in_text = true;
 }
 
@@ -257,10 +257,6 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 			w->padding = 0;
 			break;
-	}
-
-	if (!rule.check_run) {
-		close_run(out, w);
 	}
 }
 
