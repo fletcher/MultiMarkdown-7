@@ -269,28 +269,37 @@ static void export_docx_raw_text(const char * text, size_t len, text_buffer * ou
 
 
 static void export_docx_line_raw_content(mmd_line_node * l, const char * text, text_buffer * out, write_ctx * w) {
-	text += l->general.start + l->c_start;
-
-	switch (l->general.type) {
-	case CODE_FENCE_LINE:
-		break;
-
-	case LINE_EMPTY:
-		close_text(out, w);
-		mmd_print_const(out, "<w:br/>");
-		break;
-
-	default:
-		check_text(out, w);
-		export_docx_raw_text(text, l->c_len, out);
-		break;
+	if (l->general.type == LINE_EMPTY) {
+		return;
 	}
+
+	text += l->general.start + l->c_start;
+	size_t len = l->c_len;
+
+	while (len && (text[len - 1] == '\n' || text[len - 1] == '\r')) {
+		len--;
+	}
+
+	check_text(out, w);
+	export_docx_raw_text(text, len, out);
 }
 
 
 static void export_docx_lines_raw_content(mmd_line_node * l, const char * text, text_buffer * out, write_ctx * w) {
+	bool first = true;
+
 	while (l) {
-		export_docx_line_raw_content(l, text, out, w);
+		if (l->general.type != CODE_FENCE_LINE) {
+			if (!first) {
+				check_run(out, w);
+				close_text(out, w);
+				mmd_print_const(out, "<w:br/>");
+			}
+
+			first = false;
+
+			export_docx_line_raw_content(l, text, out, w);
+		}
 
 		l = (mmd_line_node *) l->general.next;
 	}
@@ -749,6 +758,16 @@ static char * styles(void) {
 					 "	</w:style>\n" \
 					 "	<w:style w:type=\"character\" w:styleId=\"Code\">\n" \
 					 "		<w:name w:val=\"Code\"/>\n" \
+					 "		<w:rPr>\n" \
+					 "		<w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n" \
+					 "		</w:rPr>\n" \
+					 "	</w:style>\n" \
+					 "	<w:style w:type=\"paragraph\" w:styleId=\"CodeBlock\">\n" \
+					 "		<w:name w:val=\"Code Block\"/>\n" \
+					 "		<w:basedOn w:val=\"Normal\"/>\n" \
+					 "		<w:pPr>\n" \
+					 "		<w:ind w:left=\"360\"/>\n" \
+					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
 					 "		<w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n" \
 					 "		</w:rPr>\n" \
