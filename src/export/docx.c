@@ -293,10 +293,12 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			if (options & MMD_OPTION_COMPATIBILITY) {
 				mmd_print_const(out, "&quot;");
 				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+				check_text(out, w);
 				mmd_print_const(out, "&quot;");
 			} else {
 				text_buffer_append_text(out, double_quotes[(int)r->quotes_language].opener, double_quotes[(int)r->quotes_language].opener_len);
 				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+				check_text(out, w);
 				text_buffer_append_text(out, double_quotes[(int)r->quotes_language].closer, double_quotes[(int)r->quotes_language].closer_len);
 			}
 
@@ -310,10 +312,12 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			if (options & MMD_OPTION_COMPATIBILITY) {
 				text_buffer_append_c(out, '\'');
 				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+				check_text(out, w);
 				text_buffer_append_c(out, '\'');
 			} else {
 				text_buffer_append_text(out, single_quotes[(int)r->quotes_language].opener, single_quotes[(int)r->quotes_language].opener_len);
 				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+				check_text(out, w);
 				text_buffer_append_text(out, single_quotes[(int)r->quotes_language].closer, single_quotes[(int)r->quotes_language].closer_len);
 			}
 
@@ -343,32 +347,22 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			break;
 
 		case TOKEN_PAIR_STRONG:
+		case TOKEN_PAIR_EMPH: {
 			close_run(out, w);
-			w->run_attributes |= ATTR_STRONG;
+			enum run_attr prev = w->run_attributes;
+
+			w->run_attributes |= ((*t)->type == TOKEN_PAIR_STRONG) ? ATTR_STRONG : ATTR_EMPH;
 
 			if ((*t)->child) {
 				export_docx_tokens((*t)->child, text, len, out, r, w, options);
 			}
 
 			close_run(out, w);
-			w->run_attributes &= ~ATTR_STRONG;
+			w->run_attributes = prev;
 
 			(*t) = (*t)->next;
 			break;
-
-		case TOKEN_PAIR_EMPH:
-			close_run(out, w);
-			w->run_attributes |= ATTR_EMPH;
-
-			if ((*t)->child) {
-				export_docx_tokens((*t)->child, text, len, out, r, w, options);
-			}
-
-			close_run(out, w);
-			w->run_attributes &= ~ATTR_EMPH;
-
-			(*t) = (*t)->next;
-			break;
+		}
 
 		default:
 			if (rule.prefix) {
