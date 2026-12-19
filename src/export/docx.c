@@ -106,6 +106,9 @@ static docx_parse_rule rules[256] = {
 	[TOKEN_PAIR_PAREN]				= { 0, 1, 1, "(", 0, DESCEND_CHILD, 0, NULL, 0, 0, 0, 0 },
 	[TOKEN_PAIR_BRACE]				= { 0, 1, 1, "{", 0, DESCEND_CHILD, 0, NULL, 0, 0, 0, 0 },
 
+	[TOKEN_PAIR_STAR_USED]			= { 0, 0, 0, NULL, 0, DESCEND_CHILD, 0, NULL, 0, 1, 0, 0 },
+	[TOKEN_PAIR_UL_USED]			= { 0, 0, 0, NULL, 0, DESCEND_CHILD, 0, NULL, 0, 1, 0, 0 },
+
 	[TOKEN_ESCAPED_CHARACTER]		= { 0, 1, 1, NULL, 0, NONE, 0, NULL, 0, 0, 0, 0 },
 	[TOKEN_TEXT]					= { 2, 1, 1, NULL, 0, 0, 0, NULL, 0, 0, 0, 0 },
 	[TOKEN_TEXT_WHITESPACE]			= { 0, 1, 1, " ", 0, NONE, 0, NULL, 0, 0, 0, 0 },
@@ -200,6 +203,21 @@ static void check_run(text_buffer * out, write_ctx * w) {
 	}
 
 	mmd_print_const(out, "<w:r>");
+
+	if (w->run_attributes) {
+		mmd_print_const(out, "<w:rPr>");
+
+		if (w->run_attributes & ATTR_STRONG) {
+			mmd_print_const(out, "<w:b/>");
+		}
+
+		if (w->run_attributes & ATTR_EMPH) {
+			mmd_print_const(out, "<w:i/>");
+		}
+
+		mmd_print_const(out, "</w:rPr>");
+	}
+
 	w->in_run = true;
 }
 
@@ -322,6 +340,34 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 		case TOKEN_HTML_ENTITY:
 			check_text(out, w);
 			export_docx_raw_text(&text[(*t)->start], (*t)->len, out);
+			break;
+
+		case TOKEN_PAIR_STRONG:
+			close_run(out, w);
+			w->run_attributes |= ATTR_STRONG;
+
+			if ((*t)->child) {
+				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+			}
+
+			close_run(out, w);
+			w->run_attributes &= ~ATTR_STRONG;
+
+			(*t) = (*t)->next;
+			break;
+
+		case TOKEN_PAIR_EMPH:
+			close_run(out, w);
+			w->run_attributes |= ATTR_EMPH;
+
+			if ((*t)->child) {
+				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+			}
+
+			close_run(out, w);
+			w->run_attributes &= ~ATTR_EMPH;
+
+			(*t) = (*t)->next;
 			break;
 
 		default:
