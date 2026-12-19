@@ -320,6 +320,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			break;			
 
 		case TOKEN_HTML_ENTITY:
+			check_text(out, w);
 			export_docx_raw_text(&text[(*t)->start], (*t)->len, out);
 			break;
 
