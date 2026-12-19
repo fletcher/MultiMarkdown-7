@@ -89,3 +89,6 @@ Export Formats:
 	- Keynote
 	- EPUB @done
 	- Textbundle @done
+
+Bugs:
+	- fenced code block inside blockquote with leading marker is incorrect (e.g. `> ```\n> # foo\n> ````)
