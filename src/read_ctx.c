@@ -367,7 +367,16 @@ void read_ctx_store_internal_link_key(read_ctx * c, const char * key, size_t key
 
 
 void read_ctx_store_header(read_ctx * c, const char * text, size_t len, mmd_node * n, const char * key, size_t key_len, size_t c_start, size_t c_len) {
-	if (c && text && n && key && len && key_len) {
+	if (c && text && n && len) {
+		char fallback[32];
+
+		if (!key || !key_len) {
+			snprintf(fallback, sizeof(fallback), "heading-%zu", c->header_stack->size + (size_t) 1);
+			key = fallback;
+			key_len = strlen(key);
+			read_ctx_store_internal_link_key(c, key, key_len, true);
+		}
+
 		header * h = calloc(1, sizeof(header));
 
 		h->key = my_strndup(key, key_len);
