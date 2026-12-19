@@ -243,6 +243,19 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			export_docx_raw_char(text[(*t)->start + 1], out);
 			break;
 
+		case TOKEN_APOSTROPHE:
+		case TOKEN_DASH_M:
+		case TOKEN_DASH_N:
+		case TOKEN_ELLIPSIS:
+		case TOKEN_NBSP:
+			if (options & MMD_OPTION_COMPATIBILITY) {
+				text_buffer_append_text(out, &text[(*t)->start], (*t)->len);
+			} else {
+				text_buffer_append_text(out, rule.prefix, rule.prefix_len);
+			}
+
+			break;
+
 		case TOKEN_PAIR_QUOTE_DOUBLE:
 			check_run(out,w);
 			check_text(out,w);
