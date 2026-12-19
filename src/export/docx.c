@@ -90,7 +90,7 @@ typedef struct {
 } docx_parse_rule;
 
 static docx_parse_rule rules[256] = {
-	[BLOCK_CODE_INDENTED]			= { 2, 0, 1, NULL, 0, DESCEND_LINES_RAW, 0, NULL, 0, 0, 0, 0 },
+	[BLOCK_CODE_INDENTED]			= { 2, 0, 0, "<w:p><w:pPr><w:pStyle w:val=\"CodeBlock\"/></w:pPr>", 0, DESCEND_LINES_RAW, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_PARA]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 
 	[TOKEN_ANGLE_LEFT]				= { 0, 1, 1, "&lt;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
@@ -156,72 +156,6 @@ static smart_quote headers[6] = {
 	{ "<w:p><w:pPr><w:pStyle w:val=\"Heading6\"/></w:pPr>", "</w:p>", 0, 0  },
 };
 
-
-/// Special characters
-static void export_docx_raw_char(char c, text_buffer * out) {
-	switch (c) {
-		case '&':
-			mmd_print_const(out, "&amp;");
-			break;
-
-		case '<':
-			mmd_print_const(out, "&lt;");
-			break;
-
-		case '>':
-			mmd_print_const(out, "&gt;");
-			break;
-
-		case '"':
-			mmd_print_const(out, "&quot;");
-			break;
-
-		case '\r':
-			break;
-
-		default:
-			text_buffer_append_c(out, c);
-			break;
-	}
-}
-
-
-static void export_docx_raw_text(const char * text, size_t len, text_buffer * out) {
-	const char * stop = text + len;
-
-	while (text < stop) {
-		export_docx_raw_char(*text, out);
-
-		text++;
-	}
-}
-
-
-static void export_docx_line_raw_content(mmd_line_node * l, const char * text, text_buffer * out) {
-	text += l->general.start + l->c_start;
-
-	switch (l->general.type) {
-	case CODE_FENCE_LINE:
-		break;
-
-	case LINE_EMPTY:
-		text_buffer_append_c(out, '\n');
-		break;
-
-	default:
-		export_docx_raw_text(text, l->c_len, out);
-		break;
-	}
-}
-
-
-static void export_docx_lines_raw_content(mmd_line_node * l, const char * text, text_buffer * out) {
-	while (l) {
-		export_docx_line_raw_content(l, text, out);
-
-		l = (mmd_line_node *) l->general.next;
-	}
-}
 
 
 /// Open a new <w:r> if needed
@@ -290,6 +224,75 @@ static void close_run(text_buffer * out, write_ctx * w) {
 	if (w->in_run) {
 		mmd_print_const(out, "</w:r>");
 		w->in_run = false;
+	}
+}
+
+
+/// Special characters
+static void export_docx_raw_char(char c, text_buffer * out) {
+	switch (c) {
+		case '&':
+			mmd_print_const(out, "&amp;");
+			break;
+
+		case '<':
+			mmd_print_const(out, "&lt;");
+			break;
+
+		case '>':
+			mmd_print_const(out, "&gt;");
+			break;
+
+		case '"':
+			mmd_print_const(out, "&quot;");
+			break;
+
+		case '\r':
+			break;
+
+		default:
+			text_buffer_append_c(out, c);
+			break;
+	}
+}
+
+
+static void export_docx_raw_text(const char * text, size_t len, text_buffer * out) {
+	const char * stop = text + len;
+
+	while (text < stop) {
+		export_docx_raw_char(*text, out);
+
+		text++;
+	}
+}
+
+
+static void export_docx_line_raw_content(mmd_line_node * l, const char * text, text_buffer * out, write_ctx * w) {
+	text += l->general.start + l->c_start;
+
+	switch (l->general.type) {
+	case CODE_FENCE_LINE:
+		break;
+
+	case LINE_EMPTY:
+		close_text(out, w);
+		mmd_print_const(out, "<w:br/>");
+		break;
+
+	default:
+		check_text(out, w);
+		export_docx_raw_text(text, l->c_len, out);
+		break;
+	}
+}
+
+
+static void export_docx_lines_raw_content(mmd_line_node * l, const char * text, text_buffer * out, write_ctx * w) {
+	while (l) {
+		export_docx_line_raw_content(l, text, out, w);
+
+		l = (mmd_line_node *) l->general.next;
 	}
 }
 
@@ -598,7 +601,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			}
 
 			if (rule.descent & DESCEND_LINES_RAW) {
-				export_docx_lines_raw_content((mmd_line_node *)b->child, &text[b->start], out);
+				export_docx_lines_raw_content((mmd_line_node *)b->child, &text[b->start], out, w);
 			}
 
 			if (rule.descent & DESCEND_RAW) {
