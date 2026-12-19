@@ -233,10 +233,15 @@ static void add_paragraph_properties(text_buffer * out, write_ctx * w, const cha
 
 	text_buffer_append_printf(out, "<w:pStyle w:val=\"%s\"/>", quote ? "BlockQuote" : style);
 
-	if (quote && bq_depth > 1) {
-		int indent = 360 * bq_depth;
+	if (bq_depth > 0 && (!quote || bq_depth > 1)) {
+		int left = 360 * bq_depth;
+		int right = left;
 
-		text_buffer_append_printf(out, "<w:ind w:left=\"%d\" w:right=\"%d\"/>", indent, indent);
+		if (style && strcmp(style, "CodeBlock") == 0) {
+			left += 360;
+		}
+
+		text_buffer_append_printf(out, "<w:ind w:left=\"%d\" w:right=\"%d\"/>", left, right);
 	}
 
 	mmd_print_const(out, "</w:pPr>");
