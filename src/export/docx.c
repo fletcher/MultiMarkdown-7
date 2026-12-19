@@ -228,6 +228,8 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 
 			text_buffer_trim_trailing_whitespace(out);
 
+			close_run(out, w);
+
 			if ((level >= 0) && (level < 6)) {
 				text_buffer_append_text(out, headers[level].closer, headers[level].closer_len);
 			}
@@ -267,6 +269,8 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			if (rule.descent & DESCEND_RAW) {
 
 			}
+
+			close_run(out, w);
 
 			pad(out, rule.pad_post_descent, w);
 
@@ -342,7 +346,51 @@ static char * styles(void) {
 					 "		</w:rPr>\n" \
 					 "	</w:style>\n" \
 					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading2\">\n" \
-					 "		<w:name w:val=\"Heading2 \"/>\n" \
+					 "		<w:name w:val=\"Heading 2 \"/>\n" \
+					 "		<w:basedOn w:val=\"Normal\"/>\n" \
+					 "		<w:qFormat/>\n" \
+					 "		<w:pPr>\n" \
+					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		</w:pPr>\n" \
+					 "		<w:rPr>\n" \
+					 "		<w:sz w:val=\"36\"/>\n" \
+					 "		</w:rPr>\n" \
+					 "	</w:style>\n" \
+					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading3\">\n" \
+					 "		<w:name w:val=\"Heading 3\"/>\n" \
+					 "		<w:basedOn w:val=\"Normal\"/>\n" \
+					 "		<w:qFormat/>\n" \
+					 "		<w:pPr>\n" \
+					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		</w:pPr>\n" \
+					 "		<w:rPr>\n" \
+					 "		<w:sz w:val=\"36\"/>\n" \
+					 "		</w:rPr>\n" \
+					 "	</w:style>\n" \
+					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading4\">\n" \
+					 "		<w:name w:val=\"Heading 4\"/>\n" \
+					 "		<w:basedOn w:val=\"Normal\"/>\n" \
+					 "		<w:qFormat/>\n" \
+					 "		<w:pPr>\n" \
+					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		</w:pPr>\n" \
+					 "		<w:rPr>\n" \
+					 "		<w:sz w:val=\"36\"/>\n" \
+					 "		</w:rPr>\n" \
+					 "	</w:style>\n" \
+					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading5\">\n" \
+					 "		<w:name w:val=\"Heading 5\"/>\n" \
+					 "		<w:basedOn w:val=\"Normal\"/>\n" \
+					 "		<w:qFormat/>\n" \
+					 "		<w:pPr>\n" \
+					 "		<w:spacing w:before=\"240\" w:after=\"120\"/>\n" \
+					 "		</w:pPr>\n" \
+					 "		<w:rPr>\n" \
+					 "		<w:sz w:val=\"36\"/>\n" \
+					 "		</w:rPr>\n" \
+					 "	</w:style>\n" \
+					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading6\">\n" \
+					 "		<w:name w:val=\"Heading 6\"/>\n" \
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
@@ -431,7 +479,7 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 		fprintf(stderr, "Error adding _rels directory to zip archive.\n");
 	}
 
-	if (!mz_zip_writer_add_mem(zip, "word/_rels", NULL, 0, MZ_NO_COMPRESSION)) {
+	if (!mz_zip_writer_add_mem(zip, "word/_rels/", NULL, 0, MZ_NO_COMPRESSION)) {
 		fprintf(stderr, "Error adding _rels directory to zip archive.\n");
 	}
 
