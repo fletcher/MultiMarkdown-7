@@ -655,7 +655,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 
 			w->blockquote_depth--;
 			w->in_recursive = prev;
-			
+
 			break;
 		}
 
@@ -697,7 +697,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			mmd_print_const(out, "</w:p>");
 			w->padding = 0;
 		}
-			break;
+		break;
 
 		case BLOCK_LIST_ENUMERATED:
 		case BLOCK_LIST_ENUMERATED_LOOSE:
@@ -728,26 +728,26 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			break;
 		}
 
-	case BLOCK_LIST_ITEM:
-	case BLOCK_LIST_ITEM_TIGHT: {
-		int prev = w->list_num_id;
-		bool prev_item = w->in_list_item;
+		case BLOCK_LIST_ITEM:
+		case BLOCK_LIST_ITEM_TIGHT: {
+			int prev = w->list_num_id;
+			bool prev_item = w->in_list_item;
 
-		w->in_list_item = true;
+			w->in_list_item = true;
 
-		for (mmd_node * p = b->child; p; p = p->next) {
-			bool paragraph = p->type == BLOCK_PARA || (p->type >= BLOCK_H1 && p->type <= BLOCK_H6);
+			for (mmd_node * p = b->child; p; p = p->next) {
+				bool paragraph = p->type == BLOCK_PARA || (p->type >= BLOCK_H1 && p->type <= BLOCK_H6);
 
-			w->list_num_id = (p == b->child && paragraph) ? prev : 0;
+				w->list_num_id = (p == b->child && paragraph) ? prev : 0;
 
-			export_docx_block(p, &text[b->start], out, r, w, options);
+				export_docx_block(p, &text[b->start], out, r, w, options);
+			}
+
+			w->list_num_id = prev;
+			w->in_list_item = prev_item;
+
+			break;
 		}
-
-		w->list_num_id = prev;
-		w->in_list_item = prev_item;
-
-		break;
-	}
 
 		default:
 			pad(out, rule.padding, w);
@@ -979,73 +979,73 @@ static char * numbering(write_ctx * w) {
 	text_buffer * buf = text_buffer_new(0);
 
 	mmd_print_const(buf,
-       "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
-        "<w:numbering xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n" \
-        "  <w:abstractNum w:abstractNumId=\"0\">\n" \
-        "    <w:multiLevelType w:val=\"multilevel\"/>\n");
+					"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
+					"<w:numbering xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n" \
+					"  <w:abstractNum w:abstractNumId=\"0\">\n" \
+					"    <w:multiLevelType w:val=\"multilevel\"/>\n");
 
 	F(i, 9) {
-		text_buffer_append_printf(buf, 
-	        "    <w:lvl w:ilvl=\"%d\">\n" \
-	        "      <w:start w:val=\"1\"/>\n" \
-	        "      <w:numFmt w:val=\"bullet\"/>\n" \
-	        "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
-	        "      <w:lvlJc w:val=\"left\"/>\n" \
-	        "      <w:pPr>\n" \
-	        "        <w:tabs>\n" \
-	        "          <w:tab w:val=\"num\" w:pos=\"%d\"/>\n" \
-	        "        </w:tabs>\n" \
-	        "        <w:ind w:left=\"%d\" w:hanging=\"360\"/>\n" \
-	        "      </w:pPr>\n" \
-	        "    </w:lvl>\n",
-        	i, (720 * (i + 1)), (720 * (i + 1))
-		);
+		text_buffer_append_printf(buf,
+								  "    <w:lvl w:ilvl=\"%d\">\n" \
+								  "      <w:start w:val=\"1\"/>\n" \
+								  "      <w:numFmt w:val=\"bullet\"/>\n" \
+								  "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
+								  "      <w:lvlJc w:val=\"left\"/>\n" \
+								  "      <w:pPr>\n" \
+								  "        <w:tabs>\n" \
+								  "          <w:tab w:val=\"num\" w:pos=\"%d\"/>\n" \
+								  "        </w:tabs>\n" \
+								  "        <w:ind w:left=\"%d\" w:hanging=\"360\"/>\n" \
+								  "      </w:pPr>\n" \
+								  "    </w:lvl>\n",
+								  i, (720 * (i + 1)), (720 * (i + 1))
+								 );
 	}
 
 	mmd_print_const(buf,
-        "  </w:abstractNum>\n" \
-        "  <w:abstractNum w:abstractNumId=\"1\">\n" \
-        "    <w:multiLevelType w:val=\"multilevel\"/>\n");
+					"  </w:abstractNum>\n" \
+					"  <w:abstractNum w:abstractNumId=\"1\">\n" \
+					"    <w:multiLevelType w:val=\"multilevel\"/>\n");
 
 	F(i, 9) {
-		text_buffer_append_printf(buf, 
-	        "    <w:lvl w:ilvl=\"%d\">\n" \
-	        "      <w:start w:val=\"1\"/>\n" \
-	        "      <w:numFmt w:val=\"decimal\"/>\n" \
-	        "      <w:lvlText w:val=\"%%%d.\"/>\n" \
-	        "      <w:lvlJc w:val=\"left\"/>\n" \
-	        "      <w:pPr>\n" \
-	        "        <w:tabs>\n" \
-	        "          <w:tab w:val=\"num\" w:pos=\"%d\"/>\n" \
-	        "        </w:tabs>\n" \
-	        "        <w:ind w:left=\"%d\" w:hanging=\"360\"/>\n" \
-	        "      </w:pPr>\n" \
-	        "    </w:lvl>\n",
-        	i, i + 1, (720 * (i + 1)), (720 * (i + 1))
-		);
+		text_buffer_append_printf(buf,
+								  "    <w:lvl w:ilvl=\"%d\">\n" \
+								  "      <w:start w:val=\"1\"/>\n" \
+								  "      <w:numFmt w:val=\"decimal\"/>\n" \
+								  "      <w:lvlText w:val=\"%%%d.\"/>\n" \
+								  "      <w:lvlJc w:val=\"left\"/>\n" \
+								  "      <w:pPr>\n" \
+								  "        <w:tabs>\n" \
+								  "          <w:tab w:val=\"num\" w:pos=\"%d\"/>\n" \
+								  "        </w:tabs>\n" \
+								  "        <w:ind w:left=\"%d\" w:hanging=\"360\"/>\n" \
+								  "      </w:pPr>\n" \
+								  "    </w:lvl>\n",
+								  i, i + 1, (720 * (i + 1)), (720 * (i + 1))
+								 );
 	}
 
 	mmd_print_const(buf,
-        "  </w:abstractNum>\n" \
-        "  <w:num w:numId=\"1\">\n" \
-        "    <w:abstractNumId w:val=\"0\"/>\n" \
-        "  </w:num>\n");
+					"  </w:abstractNum>\n" \
+					"  <w:num w:numId=\"1\">\n" \
+					"    <w:abstractNumId w:val=\"0\"/>\n" \
+					"  </w:num>\n");
 
 	F(i, w->ordered_list_count) {
 		text_buffer_append_printf(buf,
-        "  <w:num w:numId=\"%d\">\n" \
-        "    <w:abstractNumId w:val=\"1\"/>\n",
-        i + 2);
+								  "  <w:num w:numId=\"%d\">\n" \
+								  "    <w:abstractNumId w:val=\"1\"/>\n",
+								  i + 2);
 
-        F(level, 9) {
-        	text_buffer_append_printf(buf,
-        		"    <w:lvlOverride w:ilvl=\"%d\">\n" \
-        		"      <w:startOverride w:val=\"1\"/>\n" \
-        		"    </w:lvlOverride>\n",
-	    		level);
-        }
+		F(level, 9) {
+			text_buffer_append_printf(buf,
+									  "    <w:lvlOverride w:ilvl=\"%d\">\n" \
+									  "      <w:startOverride w:val=\"1\"/>\n" \
+									  "    </w:lvlOverride>\n",
+									  level);
+		}
 
-        mmd_print_const(buf, "  </w:num>\n");
+		mmd_print_const(buf, "  </w:num>\n");
 	}
 
 	mmd_print_const(buf, "</w:numbering>\n");
