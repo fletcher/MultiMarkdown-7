@@ -238,9 +238,9 @@ static void add_paragraph_properties(text_buffer * out, write_ctx * w, const cha
 	if (w->list_num_id) {
 		mmd_print_const(out, "<w:numPr>");
 
-		text_buffer_append_printf(out, "<w:ilvl w:val=\"%d\"/>", w->list_num_id);
+		text_buffer_append_printf(out, "<w:ilvl w:val=\"%d\"/>", w->list_level);
 
-		text_buffer_append_printf(out, "<w:numId w:va;=\"%d\"/>", w->list_num_id);
+		text_buffer_append_printf(out, "<w:numId w:val=\"%d\"/>", w->list_num_id);
 
 		mmd_print_const(out, "</w:numPr>");
 	}
