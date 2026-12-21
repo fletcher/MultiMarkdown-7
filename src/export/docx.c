@@ -726,7 +726,9 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 		w->in_list_item = true;
 
 		for (mmd_node * p = b->child; p; p = p->next) {
-			w->list_num_id = (p == b->child && p->type == BLOCK_PARA) ? 1 : 0;
+			bool paragraph = p->type == BLOCK_PARA || (p->type >= BLOCK_H1 && p->type <= BLOCK_H6);
+
+			w->list_num_id = (p == b->child && paragraph) ? 1 : 0;
 
 			export_docx_block(p, &text[b->start], out, r, w, options);
 		}

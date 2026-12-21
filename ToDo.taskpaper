@@ -92,3 +92,4 @@ Export Formats:
 
 Bugs:
 	- fenced code block inside blockquote with leading marker is incorrect (e.g. `> ```\n> # foo\n> ````)
+	- Header in list item with trailing # is not masked properly (e.g.  `* # Header #`)
