@@ -992,11 +992,16 @@ static char * numbering(void) {
 		);
 	}
 
+	mmd_print_const(buf,
+        "  </w:abstractNum>\n" \
+        "  <w:abstractNum w:abstractNumId=\"1\">\n" \
+        "    <w:multiLevelType w:val=\"multilevel\"/>\n");
+
 	F(i, 9) {
 		text_buffer_append_printf(buf, 
 	        "    <w:lvl w:ilvl=\"%d\">\n" \
 	        "      <w:start w:val=\"1\"/>\n" \
-	        "      <w:numFmt w:val=\"bullet\"/>\n" \
+	        "      <w:numFmt w:val=\"decimal\"/>\n" \
 	        "      <w:lvlText w:val=\"%%%d.\"/>\n" \
 	        "      <w:lvlJc w:val=\"left\"/>\n" \
 	        "      <w:pPr>\n" \
