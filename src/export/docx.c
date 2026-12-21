@@ -709,7 +709,11 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 
 			w->in_recursive = true;
 
-			w->list_num_id = (b->type == BLOCK_LIST_ENUMERATED || b->type == BLOCK_LIST_ENUMERATED_LOOSE) ? 2 : 1;
+			if (b->type == BLOCK_LIST_ENUMERATED || b->type == BLOCK_LIST_ENUMERATED_LOOSE) {
+				w->list_num_id = 2 + w->ordered_list_count++;
+			} else {
+				w->list_num_id = 1;
+			}
 
 			if (w->in_list_item && w->list_level < 8) {
 				w->list_level++;
@@ -971,7 +975,7 @@ static char * styles(void) {
 }
 
 
-static char * numbering(void) {
+static char * numbering(write_ctx * w) {
 	text_buffer * buf = text_buffer_new(0);
 
 	mmd_print_const(buf,
@@ -1025,11 +1029,16 @@ static char * numbering(void) {
         "  </w:abstractNum>\n" \
         "  <w:num w:numId=\"1\">\n" \
         "    <w:abstractNumId w:val=\"0\"/>\n" \
-        "  </w:num>\n" \
+        "  </w:num>\n");
+
+	F(i, w->ordered_list_count) {
+		text_buffer_append_printf(buf,
         "  <w:num w:numId=\"2\">\n" \
         "    <w:abstractNumId w:val=\"1\"/>\n" \
-        "  </w:num>\n" \
-        "</w:numbering>\n");
+        "  </w:num>\n", i + 2);
+	}
+
+	mmd_print_const(buf, "</w:numbering>\n");
 
 	char * result = buf->text;
 	text_buffer_free(buf, 0);
@@ -1167,7 +1176,7 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 
 
 	// Add numbering.xml
-	data = numbering();
+	data = numbering(w);
 	len = strlen(data);
 
 	if (!mz_zip_writer_add_mem(zip, "word/numbering.xml", data, len, MZ_BEST_COMPRESSION)) {

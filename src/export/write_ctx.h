@@ -65,6 +65,7 @@ struct write_ctx {
 
 	int 			blockquote_depth;
 
+	int				ordered_list_count;
 	int				list_num_id;
 	int				list_level;
 	bool			in_list_item;
