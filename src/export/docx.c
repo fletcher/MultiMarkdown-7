@@ -692,6 +692,34 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 		}
 			break;
 
+		case BLOCK_LIST_BULLETED:
+		case BLOCK_LIST_BULLETED_LOOSE: {
+			bool prev = w->in_recursive;
+
+			w->in_recursive = true;
+
+			export_docx_blocks(b->child, &text[b->start], out, r, w, options);
+
+			w->in_recursive = prev;
+
+			break;
+		}
+
+	case BLOCK_LIST_ITEM:
+	case BLOCK_LIST_ITEM_TIGHT: {
+		int prev = w->list_num_id;
+
+		for (mmd_node * p = b->child; p; p = p->next) {
+			w->list_num_id = (p == b->child && p->type == BLOCK_PARA) ? 1 : 0;
+
+			export_docx_block(p, &text[b->start], out, r, w, options);
+		}
+
+		w->list_num_id = prev;
+
+		break;
+	}
+
 		default:
 			pad(out, rule.padding, w);
 
