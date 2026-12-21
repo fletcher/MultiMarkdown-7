@@ -1033,7 +1033,7 @@ static char * numbering(write_ctx * w) {
 
 	F(i, w->ordered_list_count) {
 		text_buffer_append_printf(buf,
-        "  <w:num w:numId=\"2\">\n" \
+        "  <w:num w:numId=\"%d\">\n" \
         "    <w:abstractNumId w:val=\"1\"/>\n" \
         "  </w:num>\n", i + 2);
 	}
