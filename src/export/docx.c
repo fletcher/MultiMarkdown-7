@@ -92,6 +92,7 @@ typedef struct {
 
 static docx_parse_rule rules[256] = {
 	[BLOCK_CODE_INDENTED]			= { 2, 0, 0, "<w:p>", 0, DESCEND_LINES_RAW, 0, "</w:p>", 0, 0, 0, 0 },
+	[BLOCK_HR]						= { 2, 0, 0, "<w:p>", 0, 0, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_PARA]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 
 	[TOKEN_ANGLE_LEFT]				= { 0, 1, 1, "&lt;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
@@ -766,10 +767,16 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 				w->padding = rule.pre_descent_padding;
 			}
 
-			if (b->type == BLOCK_PARA) {
+			switch (b->type) {
+			case BLOCK_PARA:
 				add_paragraph_properties(out, w, NULL);
-			} else if (b->type == BLOCK_CODE_INDENTED) {
+				break;
+			case BLOCK_HR:
+				add_paragraph_properties(out, w, "HorizontalRule");
+				break;
+			case BLOCK_CODE_INDENTED:
 				add_paragraph_properties(out, w, "CodeBlock");
+				break;
 			}
 
 			// switch (b->type) {
@@ -977,6 +984,16 @@ static char * styles(void) {
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:pPr>\n" \
 					 "		<w:ind w:left=\"360\" w:right=\"360\"/>\n" \
+					 "		</w:pPr>\n" \
+					 "	</w:style>\n" \
+					 "	<w:style w:type=\"paragraph\" w:styleId=\"HorizontalRule\">\n" \
+					 "		<w:name w:val=\"Horizontal Rule\"/>\n" \
+					 "		<w:basedOn w:val=\"Normal\"/>\n" \
+					 "		<w:pPr>\n" \
+					 "		  <w:pBdr>\n" \
+					 "		    <w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"auto\"/>\n" \
+					 "		  </w:pBdr>\n" \
+					 "		  <w:spacing w:line=\"20\" w:lineRule=\"exact\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "	</w:style>\n" \
 					 "</w:styles>\n"
