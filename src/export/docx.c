@@ -245,6 +245,10 @@ static void add_paragraph_properties(text_buffer * out, write_ctx * w, const cha
 		mmd_print_const(out, "</w:numPr>");
 	}
 
+	if (w->compact_after && w->list_num_id && !style) {
+		mmd_print_const(out, "<w:spacing w:after=\"0\"/>");
+	}
+
 	bool indent_quote = bq_depth > 0 && (!quote || bq_depth > 1);
 	bool indent_list = w->in_list_item && (!w->list_num_id || bq_depth > 0);
 
@@ -732,11 +736,15 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 		case BLOCK_LIST_ITEM_TIGHT: {
 			int prev = w->list_num_id;
 			bool prev_item = w->in_list_item;
+			bool prev_compact = w->compact_after;
 
 			w->in_list_item = true;
 
 			for (mmd_node * p = b->child; p; p = p->next) {
 				bool paragraph = p->type == BLOCK_PARA || (p->type >= BLOCK_H1 && p->type <= BLOCK_H6);
+
+				w->compact_after = b->type == BLOCK_LIST_ITEM_TIGHT &&
+					(prev_compact || (b->next && b->next->type == BLOCK_LIST_ITEM_TIGHT) || p->next);
 
 				w->list_num_id = (p == b->child && paragraph) ? prev : 0;
 
@@ -745,6 +753,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 
 			w->list_num_id = prev;
 			w->in_list_item = prev_item;
+			w->compact_after = prev_compact;
 
 			break;
 		}

@@ -69,6 +69,7 @@ struct write_ctx {
 	int				list_num_id;
 	int				list_level;
 	bool			in_list_item;
+	bool			compact_after;
 
 	bool			in_recursive;
 	bool			in_definition_list;
