@@ -271,6 +271,8 @@ void read_ctx_free(read_ctx * c) {
 
 		stack_free(c->token_pair_stack);
 
+		stack_free(c->critic_stack);
+
 		free(c);
 	}
 }

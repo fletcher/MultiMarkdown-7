@@ -1132,7 +1132,7 @@ static void export_docx_header(text_buffer * out) {
 	mmd_print_const(out, "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n");
 
 	mmd_print_const(out, "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\""
-		" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/\">"
+		" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\""
 		">\n  <w:body>\n");
 }
 
