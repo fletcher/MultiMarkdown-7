@@ -253,7 +253,7 @@ static void add_paragraph_properties(text_buffer * out, write_ctx * w, const cha
 		int right = left;
 
 		if (w->in_list_item) {
-			left += 720;
+			left += 720 * (w->list_level + 1);
 		}
 
 		if (style && strcmp(style, "CodeBlock") == 0) {
@@ -702,12 +702,18 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 		case BLOCK_LIST_BULLETED:
 		case BLOCK_LIST_BULLETED_LOOSE: {
 			bool prev = w->in_recursive;
+			int prev_level = w->list_level;
 
 			w->in_recursive = true;
+
+			if (w->in_list_item && w->list_level < 8) {
+				w->list_level++;
+			}
 
 			export_docx_blocks(b->child, &text[b->start], out, r, w, options);
 
 			w->in_recursive = prev;
+			w->list_level = prev_level;
 
 			break;
 		}
