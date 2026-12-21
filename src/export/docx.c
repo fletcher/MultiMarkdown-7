@@ -225,7 +225,7 @@ static void add_paragraph_properties(text_buffer * out, write_ctx * w, const cha
 	int bq_depth = w->blockquote_depth;
 	bool quote = !style && bq_depth > 0;
 
-	if (!style && !quote && !w->list_num_id) {
+	if (!style && !quote && !w->list_num_id && !w->in_list_item) {
 		return;
 	}
 
@@ -245,9 +245,16 @@ static void add_paragraph_properties(text_buffer * out, write_ctx * w, const cha
 		mmd_print_const(out, "</w:numPr>");
 	}
 
-	if (bq_depth > 0 && (!quote || bq_depth > 1)) {
+	bool indent_quote = bq_depth > 0 && (!quote || bq_depth > 1);
+	bool indent_list = w->in_list_item && (!w->list_num_id || bq_depth > 0);
+
+	if (indent_quote || indent_list) {
 		int left = 360 * bq_depth;
 		int right = left;
+
+		if (w->in_list_item) {
+			left += 720;
+		}
 
 		if (style && strcmp(style, "CodeBlock") == 0) {
 			left += 360;
@@ -708,7 +715,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 	case BLOCK_LIST_ITEM:
 	case BLOCK_LIST_ITEM_TIGHT: {
 		int prev = w->list_num_id;
-		int prev_item = w->in_list_item;
+		bool prev_item = w->in_list_item;
 
 		w->in_list_item = true;
 
