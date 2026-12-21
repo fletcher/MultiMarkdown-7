@@ -962,7 +962,7 @@ static char * numbering(void) {
         "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
         "<w:numbering xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n" \
         "  <w:abstractNum w:abstractNumId=\"0\">\n" \
-        "    <w:multiLevelType w:val=\"singleLevel\"/>\n" \
+        "    <w:multiLevelType w:val=\"multiLevel\"/>\n" \
         "    <w:lvl w:ilvl=\"0\">\n" \
         "      <w:start w:val=\"1\"/>\n" \
         "      <w:numFmt w:val=\"bullet\"/>\n" \
@@ -971,6 +971,102 @@ static char * numbering(void) {
         "      <w:pPr>\n" \
         "        <w:tabs>\n" \
         "          <w:tab w:val=\"num\" w:pos=\"720\"/>\n" \
+        "        </w:tabs>\n" \
+        "        <w:ind w:left=\"720\" w:hanging=\"360\"/>\n" \
+        "      </w:pPr>\n" \
+        "    </w:lvl>\n" \
+        "    <w:lvl w:ilvl=\"1\">\n" \
+        "      <w:start w:val=\"1\"/>\n" \
+        "      <w:numFmt w:val=\"bullet\"/>\n" \
+        "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
+        "      <w:lvlJc w:val=\"left\"/>\n" \
+        "      <w:pPr>\n" \
+        "        <w:tabs>\n" \
+        "          <w:tab w:val=\"num\" w:pos=\"1440\"/>\n" \
+        "        </w:tabs>\n" \
+        "        <w:ind w:left=\"720\" w:hanging=\"360\"/>\n" \
+        "      </w:pPr>\n" \
+        "    </w:lvl>\n" \
+        "    <w:lvl w:ilvl=\"2\">\n" \
+        "      <w:start w:val=\"1\"/>\n" \
+        "      <w:numFmt w:val=\"bullet\"/>\n" \
+        "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
+        "      <w:lvlJc w:val=\"left\"/>\n" \
+        "      <w:pPr>\n" \
+        "        <w:tabs>\n" \
+        "          <w:tab w:val=\"num\" w:pos=\"2160\"/>\n" \
+        "        </w:tabs>\n" \
+        "        <w:ind w:left=\"720\" w:hanging=\"360\"/>\n" \
+        "      </w:pPr>\n" \
+        "    </w:lvl>\n" \
+        "    <w:lvl w:ilvl=\"3\">\n" \
+        "      <w:start w:val=\"1\"/>\n" \
+        "      <w:numFmt w:val=\"bullet\"/>\n" \
+        "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
+        "      <w:lvlJc w:val=\"left\"/>\n" \
+        "      <w:pPr>\n" \
+        "        <w:tabs>\n" \
+        "          <w:tab w:val=\"num\" w:pos=\"2880\"/>\n" \
+        "        </w:tabs>\n" \
+        "        <w:ind w:left=\"720\" w:hanging=\"360\"/>\n" \
+        "      </w:pPr>\n" \
+        "    </w:lvl>\n" \
+        "    <w:lvl w:ilvl=\"4\">\n" \
+        "      <w:start w:val=\"1\"/>\n" \
+        "      <w:numFmt w:val=\"bullet\"/>\n" \
+        "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
+        "      <w:lvlJc w:val=\"left\"/>\n" \
+        "      <w:pPr>\n" \
+        "        <w:tabs>\n" \
+        "          <w:tab w:val=\"num\" w:pos=\"3600\"/>\n" \
+        "        </w:tabs>\n" \
+        "        <w:ind w:left=\"720\" w:hanging=\"360\"/>\n" \
+        "      </w:pPr>\n" \
+        "    </w:lvl>\n" \
+        "    <w:lvl w:ilvl=\"5\">\n" \
+        "      <w:start w:val=\"1\"/>\n" \
+        "      <w:numFmt w:val=\"bullet\"/>\n" \
+        "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
+        "      <w:lvlJc w:val=\"left\"/>\n" \
+        "      <w:pPr>\n" \
+        "        <w:tabs>\n" \
+        "          <w:tab w:val=\"num\" w:pos=\"4320\"/>\n" \
+        "        </w:tabs>\n" \
+        "        <w:ind w:left=\"720\" w:hanging=\"360\"/>\n" \
+        "      </w:pPr>\n" \
+        "    </w:lvl>\n" \
+        "    <w:lvl w:ilvl=\"6\">\n" \
+        "      <w:start w:val=\"1\"/>\n" \
+        "      <w:numFmt w:val=\"bullet\"/>\n" \
+        "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
+        "      <w:lvlJc w:val=\"left\"/>\n" \
+        "      <w:pPr>\n" \
+        "        <w:tabs>\n" \
+        "          <w:tab w:val=\"num\" w:pos=\"5080\"/>\n" \
+        "        </w:tabs>\n" \
+        "        <w:ind w:left=\"720\" w:hanging=\"360\"/>\n" \
+        "      </w:pPr>\n" \
+        "    </w:lvl>\n" \
+        "    <w:lvl w:ilvl=\"7\">\n" \
+        "      <w:start w:val=\"1\"/>\n" \
+        "      <w:numFmt w:val=\"bullet\"/>\n" \
+        "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
+        "      <w:lvlJc w:val=\"left\"/>\n" \
+        "      <w:pPr>\n" \
+        "        <w:tabs>\n" \
+        "          <w:tab w:val=\"num\" w:pos=\"5800\"/>\n" \
+        "        </w:tabs>\n" \
+        "        <w:ind w:left=\"720\" w:hanging=\"360\"/>\n" \
+        "      </w:pPr>\n" \
+        "    </w:lvl>\n" \
+        "    <w:lvl w:ilvl=\"8\">\n" \
+        "      <w:start w:val=\"1\"/>\n" \
+        "      <w:numFmt w:val=\"bullet\"/>\n" \
+        "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
+        "      <w:lvlJc w:val=\"left\"/>\n" \
+        "      <w:pPr>\n" \
+        "        <w:tabs>\n" \
+        "          <w:tab w:val=\"num\" w:pos=\"6520\"/>\n" \
         "        </w:tabs>\n" \
         "        <w:ind w:left=\"720\" w:hanging=\"360\"/>\n" \
         "      </w:pPr>\n" \
