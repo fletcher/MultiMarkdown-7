@@ -773,6 +773,7 @@ static char * content_types(void) {
 					 "  <Default Extension=\"xml\" ContentType=\"application/xml\"/>\n" \
 					 "  <Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>\n" \
 					 "  <Override PartName=\"/word/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"/>\n" \
+					 "  <Override PartName=\"/word/numbering.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml\"/>\n" \
 					 "</Types>\n"
 					);
 }
@@ -782,6 +783,7 @@ static char * document_rels(void) {
 	return my_strdup("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" \
 					 "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" \
 					 "    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Id=\"rId7\" Target=\"styles.xml\" />\n" \
+					 "    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId8\" Target=\"numbering.xml\" />\n" \
 					 "</Relationships>"
 					);
 }
@@ -901,6 +903,33 @@ static char * styles(void) {
 					 "	</w:style>\n" \
 					 "</w:styles>\n"
 					);
+}
+
+
+static char * numbering(void) {
+    return my_strdup(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
+        "<w:numbering xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n" \
+        "  <w:abstractNum w:abstractNumId=\"0\">\n" \
+        "    <w:multiLevelType w:val=\"singleLevel\"/>\n" \
+        "    <w:lvl w:ilvl=\"0\">\n" \
+        "      <w:start w:val=\"1\"/>\n" \
+        "      <w:numFmt w:val=\"bullet\"/>\n" \
+        "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
+        "      <w:lvlJc w:val=\"left\"/>\n" \
+        "      <w:pPr>\n" \
+        "        <w:tabs>\n" \
+        "          <w:tab w:val=\"num\" w:pos=\"720\"/>\n" \
+        "        </w:tabs>\n" \
+        "        <w:ind w:left=\"720\" w:hanging=\"360\"/>\n" \
+        "      </w:pPr>\n" \
+        "    </w:lvl>\n" \
+        "  </w:abstractNum>\n" \
+        "  <w:num w:numId=\"1\">\n" \
+        "    <w:abstractNumId w:val=\"0\"/>\n" \
+        "  </w:num>\n" \
+        "</w:numbering>\n"
+    );
 }
 
 
@@ -1027,6 +1056,17 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 
 	if (!mz_zip_writer_add_mem(zip, "word/styles.xml", data, len, MZ_BEST_COMPRESSION)) {
 		fprintf(stderr, "Error adding styles.xml content to zip archive.\n");
+	}
+
+	free(data);
+
+
+	// Add numbering.xml
+	data = numbering();
+	len = strlen(data);
+
+	if (!mz_zip_writer_add_mem(zip, "word/numbering.xml", data, len, MZ_BEST_COMPRESSION)) {
+		fprintf(stderr, "Error adding numbering.xml content to zip archive.\n");
 	}
 
 	free(data);
