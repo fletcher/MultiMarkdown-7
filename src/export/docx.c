@@ -777,7 +777,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			int id = docx_heading_id(b, r, w);
 
 			if (id) {
-				text_buffer_append_printf(out, "<w: bookmarkStart w:id=\"%d\" w:name=\"MMDHeading%d\"/>", id, id);
+				text_buffer_append_printf(out, "<w:bookmarkStart w:id=\"%d\" w:name=\"MMDHeading%d\"/>", id, id);
 			}
 
 			export_docx_tokens(b->content, &text[b->start], b->len, out, r, w, options);
