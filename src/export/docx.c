@@ -164,6 +164,8 @@ static void check_run(text_buffer * out, write_ctx * w) {
 
 		if (w->run_attributes & ATTR_CODE) {
 			mmd_print_const(out, "<w:rStyle w:val=\"Code\"/>");
+		} else if (w->run_attributes & ATTR_LINK) {
+			mmd_print_const(out, "<w:rStyle w:val=\"Hyperlink\"/>");
 		}
 
 		if (w->run_attributes & ATTR_STRONG) {
@@ -1001,10 +1003,17 @@ static char * styles(void) {
 					 "		<w:sz w:val=\"36\"/>\n" \
 					 "		</w:rPr>\n" \
 					 "	</w:style>\n" \
+					 "	<w:style w:type=\"character\" w:styleId=\"Hyperlink\">\n" \
+					 "		<w:name w:val=\"Hyperlink\"/>\n" \
+					 "		<w:rPr>\n" \
+					 "		  <w:color w:val=\"0563C1\"/>\n" \
+					 "		  <w:u w:val=\"single\"/>\n" \
+					 "		</w:rPr>\n" \
+					 "	</w:style>\n" \
 					 "	<w:style w:type=\"character\" w:styleId=\"Code\">\n" \
 					 "		<w:name w:val=\"Code\"/>\n" \
-					 "		<w:rPr>\n" \
-					 "		<w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n" \
+					 "		  <w:rPr>\n" \
+					 "		  <w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n" \
 					 "		</w:rPr>\n" \
 					 "	</w:style>\n" \
 					 "	<w:style w:type=\"paragraph\" w:styleId=\"CodeBlock\">\n" \
