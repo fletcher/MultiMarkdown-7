@@ -1131,7 +1131,9 @@ static char * numbering(write_ctx * w) {
 static void export_docx_header(text_buffer * out) {
 	mmd_print_const(out, "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n");
 
-	mmd_print_const(out, "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n  <w:body>\n");
+	mmd_print_const(out, "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\""
+		" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/\">"
+		">\n  <w:body>\n");
 }
 
 
@@ -1182,6 +1184,7 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 	pad(out, 1, w);
 
 	if (MMD_OUT_FORMAT_FROM_OPTS(options) == FORMAT_DOCX_FLAT) {
+		write_ctx_free(w);
 		return;
 	}
 
