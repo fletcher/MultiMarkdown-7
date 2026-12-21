@@ -225,13 +225,25 @@ static void add_paragraph_properties(text_buffer * out, write_ctx * w, const cha
 	int bq_depth = w->blockquote_depth;
 	bool quote = !style && bq_depth > 0;
 
-	if (!style && !quote) {
+	if (!style && !quote && !w->list_num_id) {
 		return;
 	}
 
 	mmd_print_const(out, "<w:pPr>");
 
-	text_buffer_append_printf(out, "<w:pStyle w:val=\"%s\"/>", quote ? "BlockQuote" : style);
+	if (style || quote) {
+		text_buffer_append_printf(out, "<w:pStyle w:val=\"%s\"/>", quote ? "BlockQuote" : style);
+	}
+
+	if (w->list_num_id) {
+		mmd_print_const(out, "<w:numPr>");
+
+		text_buffer_append_printf(out, "<w:ilvl w:val=\"%d\"/>", w->list_num_id);
+
+		text_buffer_append_printf(out, "<w:numId w:va;=\"%d\"/>", w->list_num_id);
+
+		mmd_print_const(out, "</w:numPr>");
+	}
 
 	if (bq_depth > 0 && (!quote || bq_depth > 1)) {
 		int left = 360 * bq_depth;
