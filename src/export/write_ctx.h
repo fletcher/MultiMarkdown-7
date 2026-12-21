@@ -91,6 +91,7 @@ struct write_ctx {
 	stack 	*		used_cite_stack;
 	stack 	*		used_glos_stack;
 	stack 	*		used_note_stack;
+	stack	*		used_link_stack;
 
 	stack *			inline_endnotes_to_free;
 };

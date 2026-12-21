@@ -60,6 +60,7 @@ write_ctx * write_ctx_new(void) {
 		c->used_cite_stack = stack_new(8);
 		c->used_glos_stack = stack_new(8);
 		c->used_note_stack = stack_new(8);
+		c->used_link_stack = stack_new(8);
 
 		c->inline_endnotes_to_free = stack_new(8);
 
@@ -83,6 +84,12 @@ void write_ctx_free(write_ctx * c) {
 		}
 
 		stack_free(c->inline_endnotes_to_free);
+
+		while (c->used_link_stack->size) {
+			free(stack_pop(c->used_link_stack));
+		}
+
+		stack_free(c->used_link_stack);
 
 		free(c);
 	}

@@ -363,6 +363,24 @@ static void export_docx_lines_raw(mmd_line_node * l, const char * text, text_buf
 }
 
 
+static int used_link_index(write_ctx * w, const char * url, size_t len) {
+	stack * s = w->used_link_stack;
+
+	// TODO: Need a faster search. Use hash?
+	F(i, (int)s->size) {
+		const char * target = stack_peek_index(s, i);
+
+		if (strlen(target) == len && memcmp(target, url, len) == 0) {
+			return i + 1;
+		}
+	}
+
+	stack_push(s, my_strndup(url, len));
+
+	return (int) s->size;
+}
+
+
 static void export_docx_token(mmd_node ** t, const char * text, size_t len, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
 	docx_parse_rule rule = rules[(*t)->type];
 
@@ -869,13 +887,35 @@ static char * content_types(void) {
 }
 
 
-static char * document_rels(void) {
-	return my_strdup("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" \
+static char * document_rels(write_ctx * w) {
+	text_buffer * buf = text_buffer_new(0);
+
+	mmd_print_const(buf, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" \
 					 "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" \
 					 "    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Id=\"rId7\" Target=\"styles.xml\" />\n" \
-					 "    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId8\" Target=\"numbering.xml\" />\n" \
-					 "</Relationships>"
-					);
+					 "    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId8\" Target=\"numbering.xml\" />\n");
+
+	stack * s = w->used_link_stack;
+
+	F(i, (int)s->size) {
+		const char * url = stack_peek_index(s, i);
+
+		text_buffer_append_printf(buf, 
+			"    <Relationship Id=\"rIdLink%d\" "
+			"Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" "
+			"TargetMode=\"External\" Target=\"", i + 1);
+
+		export_docx_raw_text(url, strlen(url), buf);
+
+		mmd_print_const(buf, "\"/>\n");
+	}
+
+	mmd_print_const(buf, "</Relationships>");
+
+	char * result = buf->text;
+	text_buffer_free(buf, 0);
+
+	return result;
 }
 
 
@@ -1140,7 +1180,6 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 	export_docx_footer(out);
 
 	pad(out, 1, w);
-	write_ctx_free(w);
 
 	if (MMD_OUT_FORMAT_FROM_OPTS(options) == FORMAT_DOCX_FLAT) {
 		return;
@@ -1195,7 +1234,7 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 
 
 	// Add document.xml.rels
-	data = document_rels();
+	data = document_rels(w);
 	len = strlen(data);
 
 	if (!mz_zip_writer_add_mem(zip, "word/_rels/document.xml.rels", data, len, MZ_BEST_COMPRESSION)) {
@@ -1243,4 +1282,6 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 
 	mz_zip_writer_end(zip);
 	free(zip);
+
+	write_ctx_free(w);
 }
