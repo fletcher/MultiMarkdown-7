@@ -383,13 +383,7 @@ static int used_link_index(write_ctx * w, const char * url, size_t len) {
 }
 
 
-static int export_docx_link_def(link_def * l, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
-	if (!l || !l->url_len || l->url[0] == '#' || (w->run_attributes & ATTR_LINK)) {
-		return 1;
-	}
-
-	int idx = used_link_index(w, l->url, l->url_len);
-
+static void emit_docx_link(int idx, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
 	enum run_attr prev = w->run_attributes;
 
 	close_run(out, w);
@@ -398,13 +392,29 @@ static int export_docx_link_def(link_def * l, const char * text, size_t len, mmd
 
 	w->run_attributes |= ATTR_LINK;
 
-	export_docx_tokens(n, text, len, out, r, w, options);
+	if (n) {
+		export_docx_tokens(n, text, len, out, r, w, options);
+	} else {
+		check_text(out, w);
+		export_docx_raw_text(text, len, out);
+	}
 
 	close_run(out, w);
 
 	w->run_attributes = prev;
 
 	mmd_print_const(out, "</w:hyperlink>");
+}
+
+
+static int export_docx_link_def(link_def * l, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
+	if (!l || !l->url_len || l->url[0] == '#' || (w->run_attributes & ATTR_LINK)) {
+		return 1;
+	}
+
+	int idx = used_link_index(w, l->url, l->url_len);
+
+	emit_docx_link(idx, text, len, n, out, r, w, options);
 
 	return 0;
 }
@@ -628,6 +638,50 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 			break;
 
+		case TOKEN_PAIR_ANGLE: {
+			size_t size = (*t)->next->start - (*t)->start - (*t)->len;
+
+			if (size && (*t)->child && !(w->run_attributes & ATTR_LINK)) {
+				const char * s = &text[(*t)->start + (*t)->len];
+				bool url = scan_url(s) == size;
+
+				if (url || scan_email(s) == size) {
+					int idx;
+
+					if (url || !strncmp(s, "mailto:", 7)) {
+						idx = used_link_index(w, s, size);
+					} else {
+						char * target = malloc(size + 8);
+
+						memcpy(target, "mailto:", 7);
+						memcpy(target + 7, s, size);
+						target[size + 7] = '\0';
+
+						idx = used_link_index(w, target, size + 7);
+
+						free(target);
+					}
+
+					emit_docx_link(idx, s, size, NULL, out, r, w, options);
+
+					(*t) = (*t)->next;
+					break;
+				}
+			}
+
+			if (scan_html(&text[(*t)->start])) {
+				// Ignore HTML in DOCX output
+				(*t) = (*t)->next;
+			} else {
+				// This is plain text that happens to be wrapped in <...>
+				// <html> is handled elsewhere
+				check_text(out, w);
+				mmd_print_const(out, "&lt;");
+				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+			}
+
+			break;
+		}
 
 		default:
 			if (rule.prefix) {
@@ -810,11 +864,11 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 
 			for (mmd_node * p = b->child; p; p = p->next) {
 				bool paragraph = p->type == BLOCK_PARA ||
-					(p->type >= BLOCK_H1 && p->type <= BLOCK_H6) || 
-					p->type == BLOCK_SETEXT_1 || p->type == BLOCK_SETEXT_2;
+								 (p->type >= BLOCK_H1 && p->type <= BLOCK_H6) ||
+								 p->type == BLOCK_SETEXT_1 || p->type == BLOCK_SETEXT_2;
 
 				w->compact_after = b->type == BLOCK_LIST_ITEM_TIGHT &&
-					(prev_compact || (b->next && b->next->type == BLOCK_LIST_ITEM_TIGHT) || p->next);
+								   (prev_compact || (b->next && b->next->type == BLOCK_LIST_ITEM_TIGHT) || p->next);
 
 				w->list_num_id = (p == b->child && paragraph) ? prev : 0;
 
@@ -837,15 +891,17 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			}
 
 			switch (b->type) {
-			case BLOCK_PARA:
-				add_paragraph_properties(out, w, NULL);
-				break;
-			case BLOCK_HR:
-				add_paragraph_properties(out, w, "HorizontalRule");
-				break;
-			case BLOCK_CODE_INDENTED:
-				add_paragraph_properties(out, w, "CodeBlock");
-				break;
+				case BLOCK_PARA:
+					add_paragraph_properties(out, w, NULL);
+					break;
+
+				case BLOCK_HR:
+					add_paragraph_properties(out, w, "HorizontalRule");
+					break;
+
+				case BLOCK_CODE_INDENTED:
+					add_paragraph_properties(out, w, "CodeBlock");
+					break;
 			}
 
 			// switch (b->type) {
@@ -937,19 +993,19 @@ static char * document_rels(write_ctx * w) {
 	text_buffer * buf = text_buffer_new(0);
 
 	mmd_print_const(buf, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" \
-					 "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" \
-					 "    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Id=\"rId7\" Target=\"styles.xml\" />\n" \
-					 "    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId8\" Target=\"numbering.xml\" />\n");
+					"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" \
+					"    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Id=\"rId7\" Target=\"styles.xml\" />\n" \
+					"    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId8\" Target=\"numbering.xml\" />\n");
 
 	stack * s = w->used_link_stack;
 
 	F(i, (int)s->size) {
 		const char * url = stack_peek_index(s, i);
 
-		text_buffer_append_printf(buf, 
-			"    <Relationship Id=\"rIdLink%d\" "
-			"Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" "
-			"TargetMode=\"External\" Target=\"", i + 1);
+		text_buffer_append_printf(buf,
+								  "    <Relationship Id=\"rIdLink%d\" "
+								  "Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" "
+								  "TargetMode=\"External\" Target=\"", i + 1);
 
 		url_encode_text(url, strlen(url), buf);
 
@@ -1185,8 +1241,8 @@ static void export_docx_header(text_buffer * out) {
 	mmd_print_const(out, "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n");
 
 	mmd_print_const(out, "<w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\""
-		" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\""
-		">\n  <w:body>\n");
+					" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\""
+					">\n  <w:body>\n");
 }
 
 
