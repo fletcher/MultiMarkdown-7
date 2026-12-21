@@ -1034,8 +1034,18 @@ static char * numbering(write_ctx * w) {
 	F(i, w->ordered_list_count) {
 		text_buffer_append_printf(buf,
         "  <w:num w:numId=\"%d\">\n" \
-        "    <w:abstractNumId w:val=\"1\"/>\n" \
-        "  </w:num>\n", i + 2);
+        "    <w:abstractNumId w:val=\"1\"/>\n",
+        i + 2);
+
+        F(level, 9) {
+        	text_buffer_append_printf(buf,
+        		"    <w:lvlOverride w:ilvl=\"%d\">\n" \
+        		"      <w:startOverride w:val=\"1\"/>\n" \
+        		"    </w:lvlOverride>\n",
+	    		level);
+        }
+
+        mmd_print_const(buf, "  </w:num>\n");
 	}
 
 	mmd_print_const(buf, "</w:numbering>\n");
