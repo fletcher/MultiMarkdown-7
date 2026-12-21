@@ -992,10 +992,31 @@ static char * numbering(void) {
 		);
 	}
 
+	F(i, 9) {
+		text_buffer_append_printf(buf, 
+	        "    <w:lvl w:ilvl=\"%d\">\n" \
+	        "      <w:start w:val=\"1\"/>\n" \
+	        "      <w:numFmt w:val=\"bullet\"/>\n" \
+	        "      <w:lvlText w:val=\"%%%d.\"/>\n" \
+	        "      <w:lvlJc w:val=\"left\"/>\n" \
+	        "      <w:pPr>\n" \
+	        "        <w:tabs>\n" \
+	        "          <w:tab w:val=\"num\" w:pos=\"%d\"/>\n" \
+	        "        </w:tabs>\n" \
+	        "        <w:ind w:left=\"%d\" w:hanging=\"360\"/>\n" \
+	        "      </w:pPr>\n" \
+	        "    </w:lvl>\n",
+        	i, i + 1, (720 * (i + 1)), (720 * (i + 1))
+		);
+	}
+
 	mmd_print_const(buf,
         "  </w:abstractNum>\n" \
         "  <w:num w:numId=\"1\">\n" \
         "    <w:abstractNumId w:val=\"0\"/>\n" \
+        "  </w:num>\n" \
+        "  <w:num w:numId=\"2\">\n" \
+        "    <w:abstractNumId w:val=\"1\"/>\n" \
         "  </w:num>\n" \
         "</w:numbering>\n");
 
