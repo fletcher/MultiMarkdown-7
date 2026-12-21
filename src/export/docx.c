@@ -619,7 +619,8 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 	docx_parse_rule rule = rules[b->type];
 
 	switch (b->type) {
-
+		case BLOCK_SETEXT_1:
+		case BLOCK_SETEXT_2:
 		case BLOCK_H1:
 		case BLOCK_H2:
 		case BLOCK_H3:
@@ -628,7 +629,9 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 		case BLOCK_H6: {
 			pad(out, 2, w);
 
-			int level = b->type - BLOCK_H1 + read_ctx_get_header_level(r, FORMAT_DOCX);
+			bool setext = b->type == BLOCK_SETEXT_1 || b->type == BLOCK_SETEXT_2;
+
+			int level = b->type - (setext ? BLOCK_SETEXT_1 : BLOCK_H1) + read_ctx_get_header_level(r, FORMAT_DOCX);
 
 			if (level < 0) {
 				level = 0;
@@ -742,7 +745,9 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			w->in_list_item = true;
 
 			for (mmd_node * p = b->child; p; p = p->next) {
-				bool paragraph = p->type == BLOCK_PARA || (p->type >= BLOCK_H1 && p->type <= BLOCK_H6);
+				bool paragraph = p->type == BLOCK_PARA ||
+					(p->type >= BLOCK_H1 && p->type <= BLOCK_H6) || 
+					p->type == BLOCK_SETEXT_1 || p->type == BLOCK_SETEXT_2;
 
 				w->compact_after = b->type == BLOCK_LIST_ITEM_TIGHT &&
 					(prev_compact || (b->next && b->next->type == BLOCK_LIST_ITEM_TIGHT) || p->next);
