@@ -708,6 +708,9 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 	case BLOCK_LIST_ITEM:
 	case BLOCK_LIST_ITEM_TIGHT: {
 		int prev = w->list_num_id;
+		int prev_item = w->in_list_item;
+
+		w->in_list_item = true;
 
 		for (mmd_node * p = b->child; p; p = p->next) {
 			w->list_num_id = (p == b->child && p->type == BLOCK_PARA) ? 1 : 0;
@@ -716,6 +719,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 		}
 
 		w->list_num_id = prev;
+		w->in_list_item = prev_item;
 
 		break;
 	}
