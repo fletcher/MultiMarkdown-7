@@ -699,12 +699,17 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 		}
 			break;
 
+		case BLOCK_LIST_ENUMERATED:
+		case BLOCK_LIST_ENUMERATED_LOOSE:
 		case BLOCK_LIST_BULLETED:
 		case BLOCK_LIST_BULLETED_LOOSE: {
 			bool prev = w->in_recursive;
 			int prev_level = w->list_level;
+			int prev_id = w->list_num_id;
 
 			w->in_recursive = true;
+
+			w->list_num_id = (b->type == BLOCK_LIST_ENUMERATED || b->type == BLOCK_LIST_ENUMERATED_LOOSE) ? 2 : 1;
 
 			if (w->in_list_item && w->list_level < 8) {
 				w->list_level++;
@@ -714,6 +719,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 
 			w->in_recursive = prev;
 			w->list_level = prev_level;
+			w->list_num_id = prev_id;
 
 			break;
 		}
@@ -728,7 +734,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 		for (mmd_node * p = b->child; p; p = p->next) {
 			bool paragraph = p->type == BLOCK_PARA || (p->type >= BLOCK_H1 && p->type <= BLOCK_H6);
 
-			w->list_num_id = (p == b->child && paragraph) ? 1 : 0;
+			w->list_num_id = (p == b->child && paragraph) ? prev : 0;
 
 			export_docx_block(p, &text[b->start], out, r, w, options);
 		}
