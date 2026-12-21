@@ -383,12 +383,29 @@ static int used_link_index(write_ctx * w, const char * url, size_t len) {
 }
 
 
-static void emit_docx_link(int idx, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
+static int docx_anchor_id(read_ctx * r, const char * key) {
+	Fs(i, r->header_stack->size) {
+		header * h = stack_peek_index(r->header_stack, i);
+
+		if (h && !strcmp(h->key, key)) {
+			return (int)i + 1;
+		}
+	}
+
+	return 0;
+}
+
+
+static void emit_docx_link(int idx, bool internal, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
 	enum run_attr prev = w->run_attributes;
 
 	close_run(out, w);
 
-	text_buffer_append_printf(out, "<w:hyperlink r:id=\"rIdLink%d\">", idx);
+	if (internal) {
+		text_buffer_append_printf(out, "<w:hyperlink w:anchor=\"MMDHeading%d\">", idx);
+	} else {
+		text_buffer_append_printf(out, "<w:hyperlink r:id=\"rIdLink%d\">", idx);
+	}
 
 	w->run_attributes |= ATTR_LINK;
 
@@ -408,13 +425,19 @@ static void emit_docx_link(int idx, const char * text, size_t len, mmd_node * n,
 
 
 static int export_docx_link_def(link_def * l, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
-	if (!l || !l->url_len || l->url[0] == '#' || (w->run_attributes & ATTR_LINK)) {
+	if (!l || !l->url_len || (w->run_attributes & ATTR_LINK)) {
 		return 1;
 	}
 
-	int idx = used_link_index(w, l->url, l->url_len);
+	bool internal = l->url[0] == '#';
 
-	emit_docx_link(idx, text, len, n, out, r, w, options);
+	int idx = internal ? docx_anchor_id(r, &l->url[1])  : used_link_index(w, l->url, l->url_len);
+
+	if (!idx) {
+		return 1;
+	}
+
+	emit_docx_link(idx, internal, text, len, n, out, r, w, options);
 
 	return 0;
 }
@@ -662,7 +685,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 						free(target);
 					}
 
-					emit_docx_link(idx, s, size, NULL, out, r, w, options);
+					emit_docx_link(idx, false, s, size, NULL, out, r, w, options);
 
 					(*t) = (*t)->next;
 					break;
