@@ -733,6 +733,20 @@ static void export_docx_tokens(mmd_node * t, const char * text, size_t len, text
 }
 
 
+static int docx_heading_id(mmd_node * b, read_ctx * r, write_ctx * w) {
+	for (size_t i = w->header_count; i < r->header_stack->size; i++) {
+		header * h = stack_peek_index(r->header_stack, i);
+
+		if (h && h->node == b) {
+			w->header_count = (int)i + 1;
+			return w->header_count;
+		}
+	}
+
+	return 0;
+}
+
+
 static void export_docx_block(mmd_node * b, const char * text, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
 	docx_parse_rule rule = rules[b->type];
 
@@ -760,11 +774,22 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			mmd_print_const(out, "<w:p>");
 			add_paragraph_properties(out, w, headers[level]);
 
+			int id = docx_heading_id(b, r, w);
+
+			if (id) {
+				text_buffer_append_printf(out, "<w: bookmarkStart w:id=\"%d\" w:name=\"MMDHeading%d\"/>", id, id);
+			}
+
 			export_docx_tokens(b->content, &text[b->start], b->len, out, r, w, options);
 
 			text_buffer_trim_trailing_whitespace(out);
 
 			close_run(out, w);
+
+			if (id) {
+				text_buffer_append_printf(out, "<w:bookmarkEnd w:id=\"%d\"/>", id);
+			}
+
 			mmd_print_const(out, "</w:p>");
 
 			w->padding = 0;
