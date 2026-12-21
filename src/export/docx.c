@@ -383,6 +383,38 @@ static int used_link_index(write_ctx * w, const char * url, size_t len) {
 }
 
 
+static int export_docx_link_def(link_def * l, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
+	if (!l || !l->url_len || l->url[0] == '#' || (w->run_attributes & ATTR_LINK)) {
+		return 1;
+	}
+
+	int idx = used_link_index(w, l->url, l->url_len);
+
+	enum run_attr prev = w->run_attributes;
+
+	close_run(out, w);
+
+	text_buffer_append_printf(out, "<w:hyperlink r:id=\"rIdLink%d\">", idx);
+
+	w->run_attributes |= ATTR_LINK;
+
+	export_docx_tokens(n, text, len, out, r, w, options);
+
+	close_run(out, w);
+
+	w->run_attributes = prev;
+
+	mmd_print_const(out, "</w:hyperlink>");
+
+	return 0;
+}
+
+
+static format_export fe = {
+	.export_link_def = export_docx_link_def,
+};
+
+
 static void export_docx_token(mmd_node ** t, const char * text, size_t len, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
 	docx_parse_rule rule = rules[(*t)->type];
 
@@ -584,6 +616,18 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 			break;
 		}
+
+		case TOKEN_PAIR_BRACKET:
+			if (export_token_pair(text, len, t, out, r, w, &fe, options)) {
+				check_text(out, w);
+
+				text_buffer_append_text(out, &text[(*t)->start], (int)(*t)->len);
+
+				export_docx_tokens((*t)->child, text, len, out, r, w, options);
+			}
+
+			break;
+
 
 		default:
 			if (rule.prefix) {
@@ -907,7 +951,7 @@ static char * document_rels(write_ctx * w) {
 			"Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" "
 			"TargetMode=\"External\" Target=\"", i + 1);
 
-		export_docx_raw_text(url, strlen(url), buf);
+		url_encode_text(url, strlen(url), buf);
 
 		mmd_print_const(buf, "\"/>\n");
 	}
