@@ -955,6 +955,11 @@ static int docx_heading_id(mmd_node * b, read_ctx * r, write_ctx * w) {
 
 
 static void export_docx_block(mmd_node * b, const char * para_style, const char * text, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
+	if (w->skip_blocks) {
+		w->skip_blocks--;
+		return;
+	}
+
 	docx_parse_rule rule = rules[b->type];
 
 	switch (b->type) {
@@ -1211,6 +1216,22 @@ static void export_docx_block(mmd_node * b, const char * para_style, const char 
 			}
 
 			w->padding = rule.post_suffix_padding;
+
+			if (b->type == BLOCK_TABLE && table_has_caption(b)) {
+				mmd_node * caption = b->next;
+
+				pad(out, 2, w);
+				mmd_print_const(out, "<w:p><w:pPr><w:pStyle w:val=\"Caption\"/></w:pPr>");
+
+				export_docx_tokens(caption->content->child, &text[caption->start], caption->len, out, r, w, options);
+
+				close_run(out, w);
+				mmd_print_const(out, "</w:p>");
+
+				w->padding = 0;
+				w->skip_blocks = 1;
+			}
+
 			break;
 	}
 }
@@ -1218,12 +1239,7 @@ static void export_docx_block(mmd_node * b, const char * para_style, const char 
 
 static void export_docx_blocks(mmd_node * b, const char * text, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
 	while (b) {
-		if (w->skip_blocks) {
-			w->skip_blocks--;
-		} else {
-			export_docx_block(b, NULL, text, out, r, w, options);
-		}
-
+		export_docx_block(b, NULL, text, out, r, w, options);
 		b = b->next;
 	}
 }
@@ -1459,6 +1475,17 @@ static char * styles(void) {
 					"        <w:right w:w=\"100\" w:type=\"dxa\"/>\n"
 					"      </w:tblCellMar>\n"
 					"    </w:tblPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"paragraph\" w:styleId=\"Caption\">\n"
+					"    <w:name w:val=\"Caption\"/>\n"
+					"    <w:basedOn w:val=\"Normal\"/>\n"
+					"    <w:pPr>\n"
+					"      <w:keepLines/>\n"
+					"      <w:spacing w:before=\"60\"/>\n"
+					"    </w:pPr>\n"
+					"    <w:rPr>\n"
+					"      <w:i/>\n"
+					"    </w:rPr>\n"
 					"  </w:style>\n"
 					"</w:styles>\n");
 
