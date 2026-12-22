@@ -857,28 +857,30 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 				text_buffer_append_printf(out, "<w:tcPr><w:gridSpan w:val=\"%u\"/></w:tcPr>", span);
 			}
 
-			mmd_print_const(out, "<w:p>");
+			text_buffer_append_printf(out, "<w:p><w:pPr><w:pStyle w:val=\"%s\"/>", w->in_table_header ? "TableHeader" : "TableBody");
 
 			if (w->table_cell_count < w->table_col_count) {
 				switch (w->table_alignment[w->table_cell_count]) {
 					case 'l':
 					case 'L':
-						mmd_print_const(out, "<w:pPr><w:jc w:val=\"left\"/></w:pPr>");
+						mmd_print_const(out, "<w:jc w:val=\"left\"/>");
 						break;
 
 					case 'c':
 					case 'C':
-						mmd_print_const(out, "<w:pPr><w:jc w:val=\"center\"/></w:pPr>");
+						mmd_print_const(out, "<w:jc w:val=\"center\"/>");
 						break;
 
 					case 'r':
 					case 'R':
-						mmd_print_const(out, "<w:pPr><w:jc w:val=\"right\"/></w:pPr>");
+						mmd_print_const(out, "<w:jc w:val=\"right\"/>");
 						break;
 				}
 
 				w->table_cell_count += span;
 			}
+
+			mmd_print_const(out, "</w:pPr>");
 
 			export_docx_tokens((*t)->child, text, len, out, r, w, options);
 
@@ -1423,6 +1425,20 @@ static char * styles(void) {
 					"    </w:pPr>\n"
 					"    <w:rPr>\n"
 					"      <w:sz w:val=\"20\"/>\n"
+					"    </w:rPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"paragraph\" w:styleId=\"TableBody\">\n"
+					"    <w:name w:val=\"Table Body\"/>\n"
+					"    <w:basedOn w:val=\"Normal\"/>\n"
+					"    <w:pPr>\n"
+					"      <w:spacing w:after=\"0\"/>\n"
+					"    </w:pPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"character\" w:styleId=\"TableHeader\">\n"
+					"    <w:name w:val=\"Table Header\"/>\n"
+					"    <w:basedOn w:val=\"TableBody\"/>\n"
+					"    <w:rPr>\n"
+					"      <w:b/>\n"
 					"    </w:rPr>\n"
 					"  </w:style>\n"
 					"</w:styles>\n");
