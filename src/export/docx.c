@@ -314,6 +314,30 @@ static void export_docx_raw_text(const char * text, size_t len, text_buffer * ou
 }
 
 
+static void export_docx_numeric_entity(const char * s, size_t len, text_buffer * out) {
+	bool hex = s[2] == 'x' || s[2] == 'X';
+	const char * digits = s + (hex ? 3 : 2);
+	char * end;
+	unsigned long c = strtoul(digits, &end, hex ? 16 : 10);
+
+	if (end == digits || end != s + len - 1) {
+		export_docx_raw_text(s, len, out);
+	} else if (c == 9 || c == 10 || c == 13 ||
+			   (c >= 0x20 && c <= 0xD7FF) ||
+			   (c >= 0xE000 && c <= 0xFFFD) ||
+			   (c >= 0x10000 && c <= 0x10FFFF)) {
+		if (s[2] == 'X') {
+			mmd_print_const(out, "&#x");
+			text_buffer_append_text(out, s + 3, len - 3);
+		} else {
+			text_buffer_append_text(out, s, len);
+		}
+	} else {
+		mmd_print_const(out, "&#xFFFD;");
+	}
+}
+
+
 static void export_docx_line_raw(mmd_line_node * l, const char * text, text_buffer * out, write_ctx * w, bool content_only) {
 	if (l->general.type == LINE_EMPTY) {
 		return;
@@ -567,9 +591,11 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 			check_text(out, w);
 
-			if ((size == 4 && (!memcmp(s, "&lt;", 4) || !memcmp(s, "&gt;", 4))) ||
-				(size == 5 && !memcmp(s, "&amp;", 5)) ||
-				(size == 6 && (!memcmp(s, "&quot;", 6) || !memcmp(s, "&apos;", 6)))) {
+			if (size >= 4 && s[1] == '#') {
+				export_docx_numeric_entity(s, size, out);
+			} else if ((size == 4 && (!memcmp(s, "&lt;", 4) || !memcmp(s, "&gt;", 4))) ||
+					   (size == 5 && !memcmp(s, "&amp;", 5)) ||
+					   (size == 6 && (!memcmp(s, "&quot;", 6) || !memcmp(s, "&apos;", 6)))) {
 				text_buffer_append_text(out, s, size);
 			} else if (size == 6 && !memcmp(s, "&nbsp;", 6)) {
 				mmd_print_const(out, "&#160;");
