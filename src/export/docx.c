@@ -396,16 +396,24 @@ static int docx_anchor_id(read_ctx * r, const char * key) {
 }
 
 
-static void emit_docx_link(int idx, bool internal, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
+static void emit_docx_link(int idx, const link_def * l, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
 	enum run_attr prev = w->run_attributes;
 
 	close_run(out, w);
 
-	if (internal) {
-		text_buffer_append_printf(out, "<w:hyperlink w:anchor=\"MMDHeading%d\">", idx);
+	if (l && l->url[0] == '#') {
+		text_buffer_append_printf(out, "<w:hyperlink w:anchor=\"MMDHeading%d\"", idx);
 	} else {
-		text_buffer_append_printf(out, "<w:hyperlink r:id=\"rIdLink%d\">", idx);
+		text_buffer_append_printf(out, "<w:hyperlink r:id=\"rIdLink%d\"", idx);
 	}
+
+	if (l && l->title_len) {
+		mmd_print_const(out, " w:tooltop=\"");
+		export_docx_raw_text(l->title, l->title_len, out);
+		text_buffer_append_c(out, '"');
+	}
+
+	text_buffer_append_c(out, '>');
 
 	w->run_attributes |= ATTR_LINK;
 
@@ -437,7 +445,7 @@ static int export_docx_link_def(link_def * l, const char * text, size_t len, mmd
 		return 1;
 	}
 
-	emit_docx_link(idx, internal, text, len, n, out, r, w, options);
+	emit_docx_link(idx, l, text, len, n, out, r, w, options);
 
 	return 0;
 }
@@ -685,7 +693,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 						free(target);
 					}
 
-					emit_docx_link(idx, false, s, size, NULL, out, r, w, options);
+					emit_docx_link(idx, NULL, s, size, NULL, out, r, w, options);
 
 					(*t) = (*t)->next;
 					break;
