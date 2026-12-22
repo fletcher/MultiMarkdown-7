@@ -839,11 +839,28 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			break;
 		}
 
-		case TOKEN_TABLE_CELL:
-			mmd_print_const(out, "<w:tc><w:p>");
+		case TOKEN_TABLE_CELL: {
+			mmd_node * divider = (*t)->next;
+			unsigned int span = 1;
+
+			mmd_print_const(out, "<w:tc>");
 
 			if (w->table_cell_count < w->table_col_count) {
-				switch (w->table_alignment[w->table_cell_count++]) {
+				unsigned int remaining = w->table_col_count - w->table_cell_count;
+
+				if (divider && divider->type == TOKEN_TABLE_DIVIDER && divider->len > 1) {
+					span = divider->len > remaining ? remaining : divider->len;
+				}
+			}
+
+			if (span > 1) {
+				text_buffer_append_printf(out, "<w:tcPr><w:gridSpan w:val=\"%u\"/></w:tcPr>", span);
+			}
+
+			mmd_print_const(out, "<w:p>");
+
+			if (w->table_cell_count < w->table_col_count) {
+				switch (w->table_alignment[w->table_cell_count]) {
 				case 'l':
 				case 'L':
 					mmd_print_const(out, "<w:pPr><w:jc w:val=\"left\"/></w:pPr>");
@@ -856,9 +873,11 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 				case 'r':
 				case 'R':
-					mmd_print_const(out, "<w:pPr><w:jc w:val=\"righ\"/></w:pPr>");
+					mmd_print_const(out, "<w:pPr><w:jc w:val=\"right\"/></w:pPr>");
 					break;
 				}
+
+				w->table_cell_count += span;
 			}
 
 			export_docx_tokens((*t)->child, text, len, out, r, w, options);
