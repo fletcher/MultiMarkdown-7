@@ -1171,7 +1171,7 @@ static void export_docx_block(mmd_node * b, const char * para_style, const char 
 
 					for (mmd_node * t = b->content; t; t = t->next) {
 						if (t->type == TOKEN_TABLE_CELL) {
-							export_docx_tokens(&t, &text[b->start], b->len, out, r, w, options);
+							export_docx_token(&t, &text[b->start], b->len, out, r, w, options);
 						}
 					}
 
