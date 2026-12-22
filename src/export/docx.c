@@ -142,13 +142,21 @@ static smart_quote double_quotes[16] = {
 };
 
 
-static const char * headers[6] = {
-	"Heading1",
-	"Heading2",
-	"Heading3",
-	"Heading4",
-	"Heading5",
-	"Heading6"
+static const struct {
+	const char *	id;
+	int				size;
+	int				before;
+	int				after;
+	bool			bold;
+	bool			italic;
+} headers[] = {
+	// Sizes in points
+	{ "Heading1", 22, 18, 8, true, false },
+	{ "Heading2", 18, 16, 6, true, false },
+	{ "Heading3", 15, 14, 6, true, false },
+	{ "Heading4", 13, 12, 4, true, false },
+	{ "Heading5", 12, 10, 4, true, false },
+	{ "Heading6", 11,  8, 4, true, true  }
 };
 
 
@@ -915,7 +923,7 @@ static void export_docx_block(mmd_node * b, const char * para_style, const char 
 			}
 
 			mmd_print_const(out, "<w:p>");
-			add_paragraph_properties(out, w, headers[level]);
+			add_paragraph_properties(out, w, headers[level].id);
 
 			int id = docx_heading_id(b, r, w);
 
@@ -1240,14 +1248,22 @@ static char * styles(void) {
 								  "    <w:basedOn w:val=\"Normal\"/>\n"
 								  "    <w:qFormat/>\n"
 								  "    <w:pPr>\n"
-								  "      <w:spacing w:before=\"240\" w:after=\"160\"/>\n"
+								  "      <w:keepNext>\n"
+								  "      <w:keepLines>\n"
+								  "      <w:spacing w:before=\"%d\" w:after=\"%d\"/>\n"
 								  "      <w:outlineLvl w:val=\"%d\"/>\n"
 								  "    </w:pPr>\n"
 								  "    <w:rPr>\n"
-								  "      <w:sz w:val=\"36\"/>\n"
+								  "%s"
+								  "%s"
+								  "      <w:sz w:val=\"%d\"/>\n"
 								  "    </w:rPr>\n"
 								  "  </w:style>\n",
-								  headers[i], i + 1, i);
+								  headers[i].id, i + 1,
+								  headers[i].before * 20, headers[i].after * 20, i,
+								  headers[i].bold ? "      <w:b/>\n" : "",
+								  headers[i].italic ? "      <w:i/>\n" : "",
+								  headers[i].size * 2);
 	}
 
 	mmd_print_const(buf,
