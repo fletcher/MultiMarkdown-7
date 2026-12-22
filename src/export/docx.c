@@ -861,20 +861,20 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 			if (w->table_cell_count < w->table_col_count) {
 				switch (w->table_alignment[w->table_cell_count]) {
-				case 'l':
-				case 'L':
-					mmd_print_const(out, "<w:pPr><w:jc w:val=\"left\"/></w:pPr>");
-					break;
+					case 'l':
+					case 'L':
+						mmd_print_const(out, "<w:pPr><w:jc w:val=\"left\"/></w:pPr>");
+						break;
 
-				case 'c':
-				case 'C':
-					mmd_print_const(out, "<w:pPr><w:jc w:val=\"center\"/></w:pPr>");
-					break;
+					case 'c':
+					case 'C':
+						mmd_print_const(out, "<w:pPr><w:jc w:val=\"center\"/></w:pPr>");
+						break;
 
-				case 'r':
-				case 'R':
-					mmd_print_const(out, "<w:pPr><w:jc w:val=\"right\"/></w:pPr>");
-					break;
+					case 'r':
+					case 'R':
+						mmd_print_const(out, "<w:pPr><w:jc w:val=\"right\"/></w:pPr>");
+						break;
 				}
 
 				w->table_cell_count += span;
@@ -886,6 +886,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 			mmd_print_const(out, "</w:p></w:tc>");
 			break;
+		}
 
 		default:
 			if (rule.prefix) {
