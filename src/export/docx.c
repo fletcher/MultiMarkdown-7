@@ -493,8 +493,14 @@ static int export_docx_endnote_def(unsigned char type, endnote_def * e, const ch
 	}
 
 	// Placeholder
-	check_text(out, w);
-	text_buffer_append_printf(out, "[%d]", e->index);
+	if (e->used) {
+		check_text(out, w);
+		text_buffer_append_printf(out, "[%d]", e->index);
+	} else {
+		close_run(out, w);
+
+		text_buffer_append_printf(out, "<w:r><w:footnoteReference w:id=\"%d\"/></w:r>", e->index);
+	}
 
 	e->used = true;
 
@@ -1119,15 +1125,28 @@ static char * relationships(void) {
 
 
 static char * content_types(void) {
-	return my_strdup("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
+	text_buffer * buf = text_buffer_new(0);
+
+	mmd_print_const(buf, "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
 					 "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n" \
 					 "  <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n" \
 					 "  <Default Extension=\"xml\" ContentType=\"application/xml\"/>\n" \
 					 "  <Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>\n" \
 					 "  <Override PartName=\"/word/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"/>\n" \
-					 "  <Override PartName=\"/word/numbering.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml\"/>\n" \
-					 "</Types>\n"
+					 "  <Override PartName=\"/word/numbering.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml\"/>\n"
 					);
+
+	if (w->used_note_stack->size) {
+		mmd_print_const(buf, "  <Override PartName=\"word/footnotes.xml\" "
+			"ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml\"/>\n");
+	}
+
+	mmd_print_const(buf, "</Types>\n");
+
+	char * result = buf->text;
+	text_buffer_free(buf, 0);
+
+	return result;
 }
 
 
@@ -1138,6 +1157,13 @@ static char * document_rels(write_ctx * w) {
 					"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" \
 					"    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Id=\"rId7\" Target=\"styles.xml\" />\n" \
 					"    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId8\" Target=\"numbering.xml\" />\n");
+
+	// Footnotes?
+	if (w->used_note_stack->size) {
+		mmd_print_const(buf, "    <Relationship Id=\"rId9\" "
+			"Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" "
+			"Target=\"footnotes.xml\"/>\n");
+	}
 
 	stack * s = w->used_link_stack;
 
@@ -1520,7 +1546,7 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 
 
 	// Create content types
-	data = content_types();
+	data = content_types(w);
 	len = strlen(data);
 
 	if (!mz_zip_writer_add_mem(zip, "[Content_Types].xml", data, len, MZ_BEST_COMPRESSION)) {
