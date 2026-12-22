@@ -228,6 +228,10 @@ static void add_paragraph_properties(text_buffer * out, write_ctx * w, const cha
 	int bq_depth = w->blockquote_depth;
 	bool quote = !style && bq_depth > 0;
 
+	if (!style && !quote && w->in_endnote) {
+		style = "FootnoteText";
+	}
+
 	if (!style && !quote && !w->list_num_id && !w->in_list_item) {
 		return;
 	}
@@ -482,7 +486,14 @@ static int export_docx_link_def(link_def * l, const char * text, size_t len, mmd
 }
 
 
+static void emit_docx_footnote_mark(text_buffer * out) {
+	mmd_print_const(out, "<w:r><w:rPr><w:rStyle w:val=\"FootnoteReference\"/></w:rPr><w:footnoteRef/></w:r><w:r><w:t xml:space=\"preserve\"> </w:t></w:r>");
+}
+
+
 static int export_docx_endnote_def(unsigned char type, endnote_def * e, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
+	if (text || len || n || r || options) {}
+
 	if (!e || type != TOKEN_PAIR_BRACKET_FOOTNOTE) {
 		return 1;
 	}
@@ -499,7 +510,8 @@ static int export_docx_endnote_def(unsigned char type, endnote_def * e, const ch
 	} else {
 		close_run(out, w);
 
-		text_buffer_append_printf(out, "<w:r><w:footnoteReference w:id=\"%d\"/></w:r>", e->index);
+		text_buffer_append_printf(out, "<w:r><w:rPr><w:rStyle w:val=\"FootnoteReference\"/></w:rPr>"
+								  "<w:footnoteReference w:id=\"%d\"/></w:r>", e->index);
 	}
 
 	e->used = true;
@@ -735,7 +747,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 		case TOKEN_PAIR_BRACKET_FOOTNOTE:
 			if (w->in_endnote) {
 				if (w->skip_endnote_label) {
-					mmd_print_const(out, "<w:r><w:footnoteRef/></w:r>");
+					emit_docx_footnote_mark(out);
 					w->skip_endnote_label = false;
 				} else {
 					check_text(out, w);
@@ -1124,21 +1136,21 @@ static char * relationships(void) {
 }
 
 
-static char * content_types(void) {
+static char * content_types(write_ctx * w) {
 	text_buffer * buf = text_buffer_new(0);
 
 	mmd_print_const(buf, "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
-					 "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n" \
-					 "  <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n" \
-					 "  <Default Extension=\"xml\" ContentType=\"application/xml\"/>\n" \
-					 "  <Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>\n" \
-					 "  <Override PartName=\"/word/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"/>\n" \
-					 "  <Override PartName=\"/word/numbering.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml\"/>\n"
-					);
+					"<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\n" \
+					"  <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n" \
+					"  <Default Extension=\"xml\" ContentType=\"application/xml\"/>\n" \
+					"  <Override PartName=\"/word/document.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml\"/>\n" \
+					"  <Override PartName=\"/word/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml\"/>\n" \
+					"  <Override PartName=\"/word/numbering.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml\"/>\n"
+				   );
 
 	if (w->used_note_stack->size) {
-		mmd_print_const(buf, "  <Override PartName=\"word/footnotes.xml\" "
-			"ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml\"/>\n");
+		mmd_print_const(buf, "  <Override PartName=\"/word/footnotes.xml\" "
+						"ContentType=\"application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml\"/>\n");
 	}
 
 	mmd_print_const(buf, "</Types>\n");
@@ -1161,8 +1173,8 @@ static char * document_rels(write_ctx * w) {
 	// Footnotes?
 	if (w->used_note_stack->size) {
 		mmd_print_const(buf, "    <Relationship Id=\"rId9\" "
-			"Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" "
-			"Target=\"footnotes.xml\"/>\n");
+						"Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" "
+						"Target=\"footnotes.xml\"/>\n");
 	}
 
 	stack * s = w->used_link_stack;
@@ -1318,6 +1330,22 @@ static char * styles(void) {
 					 "		  <w:spacing w:line=\"20\" w:lineRule=\"exact\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "	</w:style>\n" \
+					 "<w:style w:type=\"character\" w:styleId=\"FootnoteReference\">" \
+					 "		<w:name w:val=\"footnote reference\"/>" \
+					 "<w:rPr>" \
+					 "<w:vertAlign w:val=\"superscript\"/>" \
+					 "</w:rPr>" \
+					 "</w:style>\n" \
+					 "<w:style w:type=\"paragraph\" w:styleId=\"FootnoteText\">" \
+					 "<w:name w:val=\"footnote text\"/>" \
+					 "<w:basedOn w:val=\"Normal\"/>" \
+					 "<w:pPr>" \
+					 "<w:spacing w:after=\"60\"/>" \
+					 "</w:pPr>" \
+					 "<w:rPr>" \
+					 "<w:sz w:val=\"20\"/>" \
+					 "</w:rPr>" \
+					 "</w:style>\n" \
 					 "</w:styles>\n"
 					);
 }
@@ -1350,7 +1378,9 @@ static char * footnotes(read_ctx * r, write_ctx * w, uint32_t options) {
 		if (e->content_node && MMD_NODE_IS_BLOCK(e->content_node)) {
 			export_docx_blocks(e->content_node, e->text, buf, r, w, options);
 		} else {
-			mmd_print_const(buf, "<w:p><w:r><w:footnoteRef/></w:r>");
+			mmd_print_const(buf, "<w:p>");
+			add_paragraph_properties(buf, w, NULL);
+			emit_docx_footnote_mark(buf);
 
 			export_docx_tokens(e->content_node, e->text, e->len, buf, r, w, options);
 
