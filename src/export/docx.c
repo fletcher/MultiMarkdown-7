@@ -1554,7 +1554,7 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 
 
 	// Add document.xml.rels
-	data = part_rels(w);
+	data = part_rels(w, true);
 	len = strlen(data);
 
 	if (!mz_zip_writer_add_mem(zip, "word/_rels/document.xml.rels", data, len, MZ_BEST_COMPRESSION)) {
