@@ -1434,7 +1434,7 @@ static char * styles(void) {
 					"      <w:spacing w:after=\"0\"/>\n"
 					"    </w:pPr>\n"
 					"  </w:style>\n"
-					"  <w:style w:type=\"character\" w:styleId=\"TableHeader\">\n"
+					"  <w:style w:type=\"paragraph\" w:styleId=\"TableHeader\">\n"
 					"    <w:name w:val=\"Table Header\"/>\n"
 					"    <w:basedOn w:val=\"TableBody\"/>\n"
 					"    <w:rPr>\n"
