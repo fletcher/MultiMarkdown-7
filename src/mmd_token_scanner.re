@@ -123,7 +123,7 @@ int mmd_token_scan(Scanner * s, uint32_t options) {
 		@t1 [ \t]* eof					{ ret TOKEN_EOF; }
 
 		@t1 "&amp;"						{ ret TOKEN_AMPERSAND_LONG; }
-		@t1 "&#" [Xx] [0-9a-fA-f]+ [;]	{ ret TOKEN_HTML_ENTITY; }
+		@t1 "&#" [Xx] [0-9a-fA-F]+ [;]	{ ret TOKEN_HTML_ENTITY; }
 		@t1 "&#" [0-9]+ [;]				{ ret TOKEN_HTML_ENTITY; }
 		@t1 "&" [A-Za-z0-9]+ [;]		{ ret TOKEN_HTML_ENTITY; }
 		@t1 [&]							{ ret TOKEN_AMPERSAND; }
