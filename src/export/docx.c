@@ -842,6 +842,25 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 		case TOKEN_TABLE_CELL:
 			mmd_print_const(out, "<w:tc><w:p>");
 
+			if (w->table_cell_count < w->table_col_count) {
+				switch (w->table_alignment[w->table_cell_count++]) {
+				case 'l':
+				case 'L':
+					mmd_print_const(out, "<w:pPr><w:jc w:val=\"left\"/></w:pPr>");
+					break;
+
+				case 'c':
+				case 'C':
+					mmd_print_const(out, "<w:pPr><w:jc w:val=\"center\"/></w:pPr>");
+					break;
+
+				case 'r':
+				case 'R':
+					mmd_print_const(out, "<w:pPr><w:jc w:val=\"righ\"/></w:pPr>");
+					break;
+				}
+			}
+
 			export_docx_tokens((*t)->child, text, len, out, r, w, options);
 
 			close_run(out, w);
@@ -1110,6 +1129,10 @@ static void export_docx_block(mmd_node * b, const char * para_style, const char 
 					}
 
 					mmd_print_const(out, "</w:tblGrid>");
+					break;
+
+				case BLOCK_TABLE_ROW:
+					w->table_cell_count = 0;
 					break;
 
 				case BLOCK_TERM:
