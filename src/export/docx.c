@@ -97,7 +97,7 @@ static docx_parse_rule rules[256] = {
 	[BLOCK_HR]						= { 2, 0, 0, "<w:p>", 0, 0, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_PARA]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 
-	[BLOCK_TABLE]					= { 2, 0, 0, "<w:tbl><w:tblPr/><w:tblGrid>", 0, DESCEND_CHILD, 0, "</w:tbl>", 0, 0, 0, 0 },
+	[BLOCK_TABLE]					= { 2, 0, 0, "<w:tbl><w:tblPr><w:tblStyle w:val=\"MMDTable\"/></w:tblPr><w:tblGrid>", 0, DESCEND_CHILD, 0, "</w:tbl>", 0, 0, 0, 0 },
 	[BLOCK_TABLE_HEADER]			= { 0, 0, 0, NULL, 0, DESCEND_CHILD, 0, NULL, 0, 0, 0, 0 },
 	[BLOCK_TABLE_SECTION]			= { 0, 0, 0, NULL, 0, DESCEND_CHILD, 0, NULL, 0, 0, 0, 0 },
 	[BLOCK_TABLE_ROW]				= { 1, 0, 0, "<w:tr>", 0, DESCEND_CONTENT, 0, "</w:tr>", 0, 0, 0, 0 },
@@ -1440,6 +1440,25 @@ static char * styles(void) {
 					"    <w:rPr>\n"
 					"      <w:b/>\n"
 					"    </w:rPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"table\" w:customStyle=\"1\" w:styleId=\"MMDTable\">\n"
+					"    <w:name w:val=\"MultiMarkdown Table\"/>\n"
+					"    <w:tblPr>\n"
+					"      <w:tblBorders>\n"
+					"        <w:top w:val=\"single\" w:sz=\"6\" w:color=\"666666\"/>\n"
+					"        <w:left w:val=\"nil\"/>\n"
+					"        <w:bottom w:val=\"single\" w:sz=\"6\" w:color=\"666666\"/>\n"
+					"        <w:right w:val=\"nil\"/>\n"
+					"        <w:insideH w:val=\"single\" w:sz=\"4\" w:color=\"D9D9D9\"/>\n"
+					"        <w:insideV w:val=\"nil\"/>\n"
+					"      </w:tblBorders>\n"
+					"      <w:tblCellMar>\n"
+					"        <w:top w:w=\"60\" w:type=\"dxa\"/>\n"
+					"        <w:left w:w=\"100\" w:type=\"dxa\"/>\n"
+					"        <w:bottom w:w=\"60\" w:type=\"dxa\"/>\n"
+					"        <w:right w:w=\"100\" w:type=\"dxa\"/>\n"
+					"      </w:tblCellMar>\n"
+					"    </w:tblPr>\n"
 					"  </w:style>\n"
 					"</w:styles>\n");
 
