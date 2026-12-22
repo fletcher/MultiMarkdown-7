@@ -421,7 +421,14 @@ static void emit_docx_link(int idx, const link_def * l, const char * text, size_
 		export_docx_tokens(n, text, len, out, r, w, options);
 	} else {
 		check_text(out, w);
-		export_docx_raw_text(text, len, out);
+
+		Fs(i, len) {
+			export_docx_raw_char(text[i], out);
+
+			if (text[i] == '&' && len - i >= 5 && !memcmp(text + i, "&amp;", 5)) {
+				i += 4;
+			}
+		}
 	}
 
 	close_run(out, w);
