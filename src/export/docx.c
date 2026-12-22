@@ -92,6 +92,8 @@ typedef struct {
 
 static docx_parse_rule rules[256] = {
 	[BLOCK_CODE_INDENTED]			= { 2, 0, 0, "<w:p>", 0, DESCEND_LINES_RAW, 0, "</w:p>", 0, 0, 0, 0 },
+	[BLOCK_DEFLIST]					= { 0, 0, 0, NULL, 0, DESCEND_CHILD, 0, NULL, 0, 0, 0, 0 },
+	[BLOCK_TERM]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_HR]						= { 2, 0, 0, "<w:p>", 0, 0, 0, "</w:p>", 0, 0, 0, 0 },
 	[BLOCK_PARA]					= { 2, 0, 0, "<w:p>", 0, DESCEND_CONTENT, 0, "</w:p>", 0, 0, 0, 0 },
 
@@ -267,7 +269,7 @@ static void add_paragraph_properties(text_buffer * out, write_ctx * w, const cha
 			left += 720 * (w->list_level + 1);
 		}
 
-		if (style && strcmp(style, "CodeBlock") == 0) {
+		if (style && (!strcmp(style, "CodeBlock") || !strcmp(style, "DefinitionDescription"))) {
 			left += 360;
 		}
 
@@ -888,7 +890,7 @@ static int docx_heading_id(mmd_node * b, read_ctx * r, write_ctx * w) {
 }
 
 
-static void export_docx_block(mmd_node * b, const char * text, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
+static void export_docx_block(mmd_node * b, const char * para_style, const char * text, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
 	docx_parse_rule rule = rules[b->type];
 
 	switch (b->type) {
@@ -991,6 +993,13 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 		}
 		break;
 
+		case BLOCK_DEFINITION:
+			for (mmd_node * p = b->child; p; p = p->next) {
+				export_docx_block(p, "DefinitionDescription", &text[b->start], out, r, w, options);
+			}
+
+			break;
+
 		case BLOCK_LIST_ENUMERATED:
 		case BLOCK_LIST_ENUMERATED_LOOSE:
 		case BLOCK_LIST_BULLETED:
@@ -1038,7 +1047,7 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 
 				w->list_num_id = (p == b->child && paragraph) ? prev : 0;
 
-				export_docx_block(p, &text[b->start], out, r, w, options);
+				export_docx_block(p, NULL, &text[b->start], out, r, w, options);
 			}
 
 			w->list_num_id = prev;
@@ -1057,16 +1066,20 @@ static void export_docx_block(mmd_node * b, const char * text, text_buffer * out
 			}
 
 			switch (b->type) {
-				case BLOCK_PARA:
-					add_paragraph_properties(out, w, NULL);
+				case BLOCK_CODE_INDENTED:
+					add_paragraph_properties(out, w, "CodeBlock");
 					break;
 
 				case BLOCK_HR:
 					add_paragraph_properties(out, w, "HorizontalRule");
 					break;
 
-				case BLOCK_CODE_INDENTED:
-					add_paragraph_properties(out, w, "CodeBlock");
+				case BLOCK_PARA:
+					add_paragraph_properties(out, w, para_style);
+					break;
+
+				case BLOCK_TERM:
+					add_paragraph_properties(out, w, "DefinitionTerm");
 					break;
 			}
 
@@ -1125,7 +1138,7 @@ static void export_docx_blocks(mmd_node * b, const char * text, text_buffer * ou
 		if (w->skip_blocks) {
 			w->skip_blocks--;
 		} else {
-			export_docx_block(b, text, out, r, w, options);
+			export_docx_block(b, NULL, text, out, r, w, options);
 		}
 
 		b = b->next;
@@ -1272,6 +1285,24 @@ static char * styles(void) {
 					"      <w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n"
 					"    </w:rPr>\n"
 					"  </w:style>\n"
+					"  <w:style w:type=\"paragraph\" w:styleId=\"DefinitionTerm\">\n"
+					"    <w:name w:val=\"Definition Term\"/>\n"
+					"    <w:basedOn w:val=\"Normal\"/>\n"
+					"    <w:pPr>\n"
+					"      <w:keepNext/>\n"
+					"      <w:spacing w:after=\"0\"/>\n"
+					"    </w:pPr>\n"
+					"    <w:rPr>\n"
+					"      <w:b/>\n"
+					"    </w:rPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"paragraph\" w:styleId=\"DefinitionDescription\">\n"
+					"    <w:name w:val=\"Definition Description\"/>\n"
+					"    <w:basedOn w:val=\"Normal\"/>\n"
+					"    <w:pPr>\n"
+					"      <w:ind w:left=\"360\"/>\n"
+					"    </w:pPr>\n"
+					"  </w:style>\n"
 					"  <w:style w:type=\"paragraph\" w:styleId=\"BlockQuote\">\n"
 					"    <w:name w:val=\"Block Quote\"/>\n"
 					"    <w:basedOn w:val=\"Normal\"/>\n"
@@ -1290,13 +1321,13 @@ static char * styles(void) {
 					"    </w:pPr>\n"
 					"  </w:style>\n"
 					"  <w:style w:type=\"character\" w:styleId=\"FootnoteReference\">\n"
-					"    <w:name w:val=\"footnote reference\"/>\n"
+					"    <w:name w:val=\"Footnote Reference\"/>\n"
 					"    <w:rPr>\n"
 					"      <w:vertAlign w:val=\"superscript\"/>\n"
 					"    </w:rPr>\n"
 					"  </w:style>\n"
 					"  <w:style w:type=\"paragraph\" w:styleId=\"FootnoteText\">\n"
-					"    <w:name w:val=\"footnote text\"/>\n"
+					"    <w:name w:val=\"Footnote Text\"/>\n"
 					"    <w:basedOn w:val=\"Normal\"/>\n"
 					"    <w:pPr>\n"
 					"      <w:spacing w:after=\"60\"/>\n"
