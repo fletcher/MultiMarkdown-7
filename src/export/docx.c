@@ -561,10 +561,24 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 
 			break;
 
-		case TOKEN_HTML_ENTITY:
+		case TOKEN_HTML_ENTITY: {
+			const char * s = &text[(*t)->start];
+			size_t size = (*t)->len;
+
 			check_text(out, w);
-			export_docx_raw_text(&text[(*t)->start], (*t)->len, out);
+
+			if ((size == 4 && (!memcmp(s, "&lt;", 4) || !memcmp(s, "&gt;", 4))) ||
+				(size == 5 && !memcmp(s, "&amp;", 5)) ||
+				(size == 6 && (!memcmp(s, "&quot;", 6) || !memcmp(s, "&apos;", 6)))) {
+				text_buffer_append_text(out, s, size);
+			} else if (size == 6 && !memcmp(s, "&nbsp;", 6)) {
+				mmd_print_const(out, "&#160;");
+			} else {
+				export_docx_raw_text(&text[(*t)->start], (*t)->len, out);
+			}
+
 			break;
+		}
 
 		case TOKEN_PAIR_STRONG:
 		case TOKEN_PAIR_EMPH: {
