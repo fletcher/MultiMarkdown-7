@@ -482,8 +482,29 @@ static int export_docx_link_def(link_def * l, const char * text, size_t len, mmd
 }
 
 
+static int export_docx_endnote_def(unsigned char type, endnote_def * e, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
+	if (!e || type != TOKEN_PAIR_BRACKET_FOOTNOTE) {
+		return 1;
+	}
+
+	if (!e->index) {
+		stack_push(w->used_note_stack, e);
+		e->index = (int) w->used_note_stack->size;
+	}
+
+	// Placeholder
+	check_text(out, w);
+	text_buffer_append_printf(out, "[%d]", e->index);
+
+	e->used = true;
+
+	return 0;
+}
+
+
 static format_export fe = {
 	.export_link_def = export_docx_link_def,
+	.export_endnote_def = export_docx_endnote_def,
 };
 
 
@@ -705,8 +726,13 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			break;
 		}
 
+		case TOKEN_PAIR_BRACKET_FOOTNOTE:
 		case TOKEN_PAIR_BRACKET:
 			if (export_token_pair(text, len, t, out, r, w, &fe, options)) {
+				if ((*t)->type == TOKEN_PAIR_BRACKET_FOOTNOTE && (*t)->child) {
+					(*t)->child->type = TOKEN_TEXT;
+				}
+
 				check_text(out, w);
 
 				text_buffer_append_text(out, &text[(*t)->start], (int)(*t)->len);
