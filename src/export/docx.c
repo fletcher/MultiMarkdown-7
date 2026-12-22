@@ -727,6 +727,19 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 		}
 
 		case TOKEN_PAIR_BRACKET_FOOTNOTE:
+			if (w->in_endnote) {
+				if (w->skip_endnote_label) {
+					mmd_print_const(out, "<w:r><w:footnoteRef/></w:r>");
+					w->skip_endnote_label = false;
+				} else {
+					check_text(out, w);
+					export_docx_raw_text(&text[(*t)->start], (*t)->next->start + (*t)->next->len - (*t)->start, out);
+				}
+
+				(*t) = (*t)->next;
+				break;
+			}
+
 		case TOKEN_PAIR_BRACKET:
 			if (export_token_pair(text, len, t, out, r, w, &fe, options)) {
 				if ((*t)->type == TOKEN_PAIR_BRACKET_FOOTNOTE && (*t)->child) {
@@ -1289,7 +1302,7 @@ static char * footnotes(read_ctx * r, write_ctx * w, uint32_t options) {
 	stack * s = w->used_note_stack;
 
 	mmd_print_const(buf,
-					"<w footnotes "
+					"<w:footnotes "
 					"xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" "
 					"xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
 					"<w:footnote w:type=\"separator\" w:id=\"-1\">"
