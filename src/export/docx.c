@@ -100,7 +100,7 @@ static docx_parse_rule rules[256] = {
 	[BLOCK_TABLE]					= { 2, 0, 0, "<w:tbl><w:tblPr><w:tblStyle w:val=\"MMDTable\"/></w:tblPr><w:tblGrid>", 0, DESCEND_CHILD, 0, "</w:tbl>", 0, 0, 0, 0 },
 	[BLOCK_TABLE_HEADER]			= { 0, 0, 0, NULL, 0, DESCEND_CHILD, 0, NULL, 0, 0, 0, 0 },
 	[BLOCK_TABLE_SECTION]			= { 0, 0, 0, NULL, 0, DESCEND_CHILD, 0, NULL, 0, 0, 0, 0 },
-	[BLOCK_TABLE_ROW]				= { 1, 0, 0, "<w:tr>", 0, DESCEND_CONTENT, 0, "</w:tr>", 0, 0, 0, 0 },
+	[BLOCK_TABLE_ROW]				= { 1, 0, 0, "<w:tr>", 0, NONE, 0, "</w:tr>", 0, 0, 0, 0 },
 
 	[TOKEN_ANGLE_LEFT]				= { 0, 1, 1, "&lt;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
 	[TOKEN_ANGLE_RIGHT]				= { 0, 1, 1, "&gt;", 0, NONE, 0, NULL, 0, 0, 0, 0 },
@@ -1167,6 +1167,12 @@ static void export_docx_block(mmd_node * b, const char * para_style, const char 
 
 					if (w->in_table_header) {
 						mmd_print_const(out, "<w:trPr><w:tblHeader/></w:trPr>");
+					}
+
+					for (mmd_node * t = b->content; t; t = t->next) {
+						if (t->type == TOKEN_TABLE_CELL) {
+							export_docx_tokens(&t, &text[b->start], b->len, out, r, w, options);
+						}
 					}
 
 					break;
