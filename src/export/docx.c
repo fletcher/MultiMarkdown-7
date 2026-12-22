@@ -1151,8 +1151,17 @@ static void export_docx_block(mmd_node * b, const char * para_style, const char 
 					mmd_print_const(out, "</w:tblGrid>");
 					break;
 
+				case BLOCK_TABLE_HEADER:
+					w->in_table_header = true;
+					break;
+
 				case BLOCK_TABLE_ROW:
 					w->table_cell_count = 0;
+
+					if (w->in_table_header) {
+						mmd_print_const(out, "<w:trPr><w:tblHeader/></w:trPr>");
+					}
+
 					break;
 
 				case BLOCK_TERM:
@@ -1185,11 +1194,11 @@ static void export_docx_block(mmd_node * b, const char * para_style, const char 
 
 			}
 
-			// switch (b->type) {
-			// 	case BLOCK_BLOCKQUOTE:
-			// 		w->in_recursive = false;
-			// 		break;
-			// }
+			switch (b->type) {
+				case BLOCK_TABLE_HEADER:
+					w->in_table_header = false;
+					break;
+			}
 
 			close_run(out, w);
 
