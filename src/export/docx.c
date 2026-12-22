@@ -1202,7 +1202,10 @@ static char * document_rels(write_ctx * w) {
 
 
 static char * styles(void) {
-	return my_strdup("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
+	text_buffer * buf = text_buffer_new(0);
+
+	mmd_print_const(buf,
+		"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
 					 "<w:styles xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n" \
 					 "	<w:style w:type=\"paragraph\" w:styleId=\"Normal\" w:default=\"1\">\n" \
 					 "		<w:name w:val=\"Normal\"/>\n" \
@@ -1210,80 +1213,26 @@ static char * styles(void) {
 					 "		<w:pPr>\n" \
 					 "		<w:spacing w:after=\"160\"/>\n" \
 					 "		</w:pPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading1\">\n" \
-					 "		<w:name w:val=\"Heading 1\"/>\n" \
+					 "	</w:style>\n");
+
+	F(i, (int)(sizeof(headers) / sizeof(headers[0]))) {
+		text_buffer_append_printf(buf,
+					 "	<w:style w:type=\"paragraph\" w:styleId=\"%s\">\n" \
+					 "		<w:name w:val=\"Heading %d\"/>\n" \
 					 "		<w:basedOn w:val=\"Normal\"/>\n" \
 					 "		<w:qFormat/>\n" \
 					 "		<w:pPr>\n" \
 					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
-					 "		<w:outlineLvl w:val=\"0\"/>\n" \
+					 "		<w:outlineLvl w:val=\"%d\"/>\n" \
 					 "		</w:pPr>\n" \
 					 "		<w:rPr>\n" \
 					 "		<w:sz w:val=\"36\"/>\n" \
 					 "		</w:rPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading2\">\n" \
-					 "		<w:name w:val=\"Heading 2\"/>\n" \
-					 "		<w:basedOn w:val=\"Normal\"/>\n" \
-					 "		<w:qFormat/>\n" \
-					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
-					 "		<w:outlineLvl w:val=\"1\"/>\n" \
-					 "		</w:pPr>\n" \
-					 "		<w:rPr>\n" \
-					 "		<w:sz w:val=\"36\"/>\n" \
-					 "		</w:rPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading3\">\n" \
-					 "		<w:name w:val=\"Heading 3\"/>\n" \
-					 "		<w:basedOn w:val=\"Normal\"/>\n" \
-					 "		<w:qFormat/>\n" \
-					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
-					 "		<w:outlineLvl w:val=\"2\"/>\n" \
-					 "		</w:pPr>\n" \
-					 "		<w:rPr>\n" \
-					 "		<w:sz w:val=\"36\"/>\n" \
-					 "		</w:rPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading4\">\n" \
-					 "		<w:name w:val=\"Heading 4\"/>\n" \
-					 "		<w:basedOn w:val=\"Normal\"/>\n" \
-					 "		<w:qFormat/>\n" \
-					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
-					 "		<w:outlineLvl w:val=\"3\"/>\n" \
-					 "		</w:pPr>\n" \
-					 "		<w:rPr>\n" \
-					 "		<w:sz w:val=\"36\"/>\n" \
-					 "		</w:rPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading5\">\n" \
-					 "		<w:name w:val=\"Heading 5\"/>\n" \
-					 "		<w:basedOn w:val=\"Normal\"/>\n" \
-					 "		<w:qFormat/>\n" \
-					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
-					 "		<w:outlineLvl w:val=\"4\"/>\n" \
-					 "		</w:pPr>\n" \
-					 "		<w:rPr>\n" \
-					 "		<w:sz w:val=\"36\"/>\n" \
-					 "		</w:rPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"Heading6\">\n" \
-					 "		<w:name w:val=\"Heading 6\"/>\n" \
-					 "		<w:basedOn w:val=\"Normal\"/>\n" \
-					 "		<w:qFormat/>\n" \
-					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
-					 "		<w:outlineLvl w:val=\"5\"/>\n" \
-					 "		</w:pPr>\n" \
-					 "		<w:rPr>\n" \
-					 "		<w:sz w:val=\"36\"/>\n" \
-					 "		</w:rPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"character\" w:styleId=\"Hyperlink\">\n" \
+					 "	</w:style>\n", headers[i], i + 1, i);
+	}
+
+	mmd_print_const(buf,
+	"	<w:style w:type=\"character\" w:styleId=\"Hyperlink\">\n" \
 					 "		<w:name w:val=\"Hyperlink\"/>\n" \
 					 "		<w:rPr>\n" \
 					 "		  <w:color w:val=\"0563C1\"/>\n" \
@@ -1348,6 +1297,11 @@ static char * styles(void) {
 					 "</w:style>\n" \
 					 "</w:styles>\n"
 					);
+
+	char * result = buf->text;
+	text_buffer_free(buf, 0);
+
+	return result;
 }
 
 
