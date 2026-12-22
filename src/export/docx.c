@@ -492,7 +492,7 @@ static void emit_docx_footnote_mark(text_buffer * out) {
 
 
 static int export_docx_endnote_def(unsigned char type, endnote_def * e, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
-	if (text || len || n || r || options) {}
+	if (text || len || n || options) {}
 
 	if (!e || type != TOKEN_PAIR_BRACKET_FOOTNOTE) {
 		return 1;
@@ -503,15 +503,21 @@ static int export_docx_endnote_def(unsigned char type, endnote_def * e, const ch
 		e->index = (int) w->used_note_stack->size;
 	}
 
-	// Placeholder
-	if (e->used) {
-		check_text(out, w);
-		text_buffer_append_printf(out, "[%d]", e->index);
-	} else {
-		close_run(out, w);
+	close_run(out, w);
 
-		text_buffer_append_printf(out, "<w:r><w:rPr><w:rStyle w:val=\"FootnoteReference\"/></w:rPr>"
-								  "<w:footnoteReference w:id=\"%d\"/></w:r>", e->index);
+	if (e->used) {
+		text_buffer_append_printf(out,
+								  "<w:fldSimple w:instr=\" NOTEREF MMDFootnote%d \\f \\h \">"
+								  "<w:r><w:rPr><w:rStyle w:val=\"FootnoteReference\"/></w:rPr>"
+								  "<w:t>%d</w:t></w:r></w:fldSimple>", e->index, e->index);
+	} else {
+		size_t id = r->header_stack->size + e->index;
+
+		text_buffer_append_printf(out,
+								  "<w:bookmarkStart w:id=\"%zu\" w:name=\"MMDFootnote%d\"/>"
+								  "<w:r><w:rPr><w:rStyle w:val=\"FootnoteReference\"/></w:rPr>"
+								  "<w:footnoteReference w:id=\"%d\"/></w:r>"
+								  "<w:bookmarkEnd w:id=\"%zu\"/>", id, e->index, e->index, id);
 	}
 
 	e->used = true;
