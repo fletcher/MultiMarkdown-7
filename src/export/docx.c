@@ -1284,6 +1284,57 @@ static char * styles(void) {
 }
 
 
+static char * footnotes(read_ctx * r, write_ctx * w, uint32_t options) {
+	text_buffer * buf = text_buffer_new(0);
+	stack * s = w->used_note_stack;
+
+	mmd_print_const(buf,
+					"<w footnotes "
+					"xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" "
+					"xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
+					"<w:footnote w:type=\"separator\" w:id=\"-1\">"
+					"<w:p><w:r><w:separator/></w:r></w:p>"
+					"</w:footnote>"
+					"<w:footnote w:type=\"continuationSeparator\" w:id=\"0\">"
+					"<w:p><w:r><w:continuationSeparator/></w:r></w:p>"
+					"</w:footnote>");
+
+	w->in_endnote = true;
+
+	Fs(i, s->size) {
+		endnote_def * e = stack_peek_index(s, i);
+
+		text_buffer_append_printf(buf, "<w:footnote w:id=\"%d\">", e->index);
+
+		w->skip_endnote_label = !e->is_inline;
+
+		if (e->content_node && MMD_NODE_IS_BLOCK(e->content_node)) {
+			export_docx_blocks(e->content_node, e->text, buf, r, w, options);
+		} else {
+			mmd_print_const(buf, "<w:p><w:r><w:footnoteRef/></w:r>");
+
+			export_docx_tokens(e->content_node, e->text, e->len, buf, r, w, options);
+
+			close_run(buf, w);
+
+			mmd_print_const(buf, "</w:p>");
+		}
+
+		mmd_print_const(buf, "</w:footnote>");
+	}
+
+	w->skip_endnote_label = false;
+	w->in_endnote = false;
+
+	mmd_print_const(buf, "</w:footnotes>");
+
+	char * result = buf->text;
+	text_buffer_free(buf, 0);
+
+	return result;
+}
+
+
 static char * numbering(write_ctx * w) {
 	text_buffer * buf = text_buffer_new(0);
 
@@ -1380,8 +1431,6 @@ static void export_docx_footer(text_buffer * out) {
 }
 
 
-
-
 /// Precalculate lengths of all constant strings
 void precalculate_docx_rules(docx_parse_rule * rules, int n) {
 	F(i, n) {
@@ -1471,6 +1520,19 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 	// Add main content
 	if (!mz_zip_writer_add_mem(zip, "word/document.xml", out->text, out->len, MZ_BEST_COMPRESSION)) {
 		fprintf(stderr, "Error adding main content to zip archive.\n");
+	}
+
+
+	// Add footnotes.xml
+	if (w->used_note_stack->size) {
+		data = footnotes(r, w, options);
+		len = strlen(data);
+
+		if (!mz_zip_writer_add_mem(zip, "word/footnotes.xml", data, len, MZ_BEST_COMPRESSION)) {
+			fprintf(stderr, "Error adding footnotes.xml to zip archive.\n");
+		}
+
+		free(data);
 	}
 
 
