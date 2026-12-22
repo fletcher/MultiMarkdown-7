@@ -1205,98 +1205,98 @@ static char * styles(void) {
 	text_buffer * buf = text_buffer_new(0);
 
 	mmd_print_const(buf,
-		"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
-					 "<w:styles xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n" \
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"Normal\" w:default=\"1\">\n" \
-					 "		<w:name w:val=\"Normal\"/>\n" \
-					 "		<w:qFormat/>\n" \
-					 "		<w:pPr>\n" \
-					 "		<w:spacing w:after=\"160\"/>\n" \
-					 "		</w:pPr>\n" \
-					 "	</w:style>\n");
+					"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+					"<w:styles xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n"
+					"  <w:style w:type=\"paragraph\" w:styleId=\"Normal\" w:default=\"1\">\n"
+					"    <w:name w:val=\"Normal\"/>\n"
+					"    <w:qFormat/>\n"
+					"    <w:pPr>\n"
+					"      <w:spacing w:after=\"160\"/>\n"
+					"    </w:pPr>\n"
+					"  </w:style>\n");
 
 	F(i, (int)(sizeof(headers) / sizeof(headers[0]))) {
 		text_buffer_append_printf(buf,
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"%s\">\n" \
-					 "		<w:name w:val=\"Heading %d\"/>\n" \
-					 "		<w:basedOn w:val=\"Normal\"/>\n" \
-					 "		<w:qFormat/>\n" \
-					 "		<w:pPr>\n" \
-					 "		<w:spacing w:before=\"240\" w:after=\"160\"/>\n" \
-					 "		<w:outlineLvl w:val=\"%d\"/>\n" \
-					 "		</w:pPr>\n" \
-					 "		<w:rPr>\n" \
-					 "		<w:sz w:val=\"36\"/>\n" \
-					 "		</w:rPr>\n" \
-					 "	</w:style>\n", headers[i], i + 1, i);
+								  "  <w:style w:type=\"paragraph\" w:styleId=\"%s\">\n"
+								  "    <w:name w:val=\"Heading %d\"/>\n"
+								  "    <w:basedOn w:val=\"Normal\"/>\n"
+								  "    <w:qFormat/>\n"
+								  "    <w:pPr>\n"
+								  "      <w:spacing w:before=\"240\" w:after=\"160\"/>\n"
+								  "      <w:outlineLvl w:val=\"%d\"/>\n"
+								  "    </w:pPr>\n"
+								  "    <w:rPr>\n"
+								  "      <w:sz w:val=\"36\"/>\n"
+								  "    </w:rPr>\n"
+								  "  </w:style>\n",
+								  headers[i], i + 1, i);
 	}
 
 	mmd_print_const(buf,
-	"	<w:style w:type=\"character\" w:styleId=\"Hyperlink\">\n" \
-					 "		<w:name w:val=\"Hyperlink\"/>\n" \
-					 "		<w:rPr>\n" \
-					 "		  <w:color w:val=\"0563C1\"/>\n" \
-					 "		  <w:u w:val=\"single\"/>\n" \
-					 "		</w:rPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"character\" w:styleId=\"Code\">\n" \
-					 "		<w:name w:val=\"Code\"/>\n" \
-					 "		  <w:rPr>\n" \
-					 "		  <w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n" \
-					 "		</w:rPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"CodeBlock\">\n" \
-					 "		<w:name w:val=\"Code Block\"/>\n" \
-					 "		<w:basedOn w:val=\"Normal\"/>\n" \
-					 "		<w:pPr>\n" \
-					 "		<w:tabs>\n" \
-					 "			<w:tab w:val=\"left\" w:pos=\"720\"/>\n" \
-					 "			<w:tab w:val=\"left\" w:pos=\"1080\"/>\n" \
-					 "			<w:tab w:val=\"left\" w:pos=\"1440\"/>\n" \
-					 "			<w:tab w:val=\"left\" w:pos=\"1800\"/>\n" \
-					 "			<w:tab w:val=\"left\" w:pos=\"2160\"/>\n" \
-					 "		</w:tabs>\n" \
-					 "		<w:ind w:left=\"360\"/>\n" \
-					 "		</w:pPr>\n" \
-					 "		<w:rPr>\n" \
-					 "		<w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n" \
-					 "		</w:rPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"BlockQuote\">\n" \
-					 "		<w:name w:val=\"Block Quote\"/>\n" \
-					 "		<w:basedOn w:val=\"Normal\"/>\n" \
-					 "		<w:pPr>\n" \
-					 "		<w:ind w:left=\"360\" w:right=\"360\"/>\n" \
-					 "		</w:pPr>\n" \
-					 "	</w:style>\n" \
-					 "	<w:style w:type=\"paragraph\" w:styleId=\"HorizontalRule\">\n" \
-					 "		<w:name w:val=\"Horizontal Rule\"/>\n" \
-					 "		<w:basedOn w:val=\"Normal\"/>\n" \
-					 "		<w:pPr>\n" \
-					 "		  <w:pBdr>\n" \
-					 "		    <w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"auto\"/>\n" \
-					 "		  </w:pBdr>\n" \
-					 "		  <w:spacing w:line=\"20\" w:lineRule=\"exact\"/>\n" \
-					 "		</w:pPr>\n" \
-					 "	</w:style>\n" \
-					 "<w:style w:type=\"character\" w:styleId=\"FootnoteReference\">" \
-					 "		<w:name w:val=\"footnote reference\"/>" \
-					 "<w:rPr>" \
-					 "<w:vertAlign w:val=\"superscript\"/>" \
-					 "</w:rPr>" \
-					 "</w:style>\n" \
-					 "<w:style w:type=\"paragraph\" w:styleId=\"FootnoteText\">" \
-					 "<w:name w:val=\"footnote text\"/>" \
-					 "<w:basedOn w:val=\"Normal\"/>" \
-					 "<w:pPr>" \
-					 "<w:spacing w:after=\"60\"/>" \
-					 "</w:pPr>" \
-					 "<w:rPr>" \
-					 "<w:sz w:val=\"20\"/>" \
-					 "</w:rPr>" \
-					 "</w:style>\n" \
-					 "</w:styles>\n"
-					);
+					"  <w:style w:type=\"character\" w:styleId=\"Hyperlink\">\n"
+					"    <w:name w:val=\"Hyperlink\"/>\n"
+					"    <w:rPr>\n"
+					"      <w:color w:val=\"0563C1\"/>\n"
+					"      <w:u w:val=\"single\"/>\n"
+					"    </w:rPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"character\" w:styleId=\"Code\">\n"
+					"    <w:name w:val=\"Code\"/>\n"
+					"    <w:rPr>\n"
+					"      <w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n"
+					"    </w:rPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"paragraph\" w:styleId=\"CodeBlock\">\n"
+					"    <w:name w:val=\"Code Block\"/>\n"
+					"    <w:basedOn w:val=\"Normal\"/>\n"
+					"    <w:pPr>\n"
+					"      <w:tabs>\n"
+					"        <w:tab w:val=\"left\" w:pos=\"720\"/>\n"
+					"        <w:tab w:val=\"left\" w:pos=\"1080\"/>\n"
+					"        <w:tab w:val=\"left\" w:pos=\"1440\"/>\n"
+					"        <w:tab w:val=\"left\" w:pos=\"1800\"/>\n"
+					"        <w:tab w:val=\"left\" w:pos=\"2160\"/>\n"
+					"      </w:tabs>\n"
+					"      <w:ind w:left=\"360\"/>\n"
+					"    </w:pPr>\n"
+					"    <w:rPr>\n"
+					"      <w:rFonts w:ascii=\"Courier New\" w:hAnsi=\"Courier New\"/>\n"
+					"    </w:rPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"paragraph\" w:styleId=\"BlockQuote\">\n"
+					"    <w:name w:val=\"Block Quote\"/>\n"
+					"    <w:basedOn w:val=\"Normal\"/>\n"
+					"    <w:pPr>\n"
+					"      <w:ind w:left=\"360\" w:right=\"360\"/>\n"
+					"    </w:pPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"paragraph\" w:styleId=\"HorizontalRule\">\n"
+					"    <w:name w:val=\"Horizontal Rule\"/>\n"
+					"    <w:basedOn w:val=\"Normal\"/>\n"
+					"    <w:pPr>\n"
+					"      <w:pBdr>\n"
+					"        <w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"auto\"/>\n"
+					"      </w:pBdr>\n"
+					"      <w:spacing w:line=\"20\" w:lineRule=\"exact\"/>\n"
+					"    </w:pPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"character\" w:styleId=\"FootnoteReference\">\n"
+					"    <w:name w:val=\"footnote reference\"/>\n"
+					"    <w:rPr>\n"
+					"      <w:vertAlign w:val=\"superscript\"/>\n"
+					"    </w:rPr>\n"
+					"  </w:style>\n"
+					"  <w:style w:type=\"paragraph\" w:styleId=\"FootnoteText\">\n"
+					"    <w:name w:val=\"footnote text\"/>\n"
+					"    <w:basedOn w:val=\"Normal\"/>\n"
+					"    <w:pPr>\n"
+					"      <w:spacing w:after=\"60\"/>\n"
+					"    </w:pPr>\n"
+					"    <w:rPr>\n"
+					"      <w:sz w:val=\"20\"/>\n"
+					"    </w:rPr>\n"
+					"  </w:style>\n"
+					"</w:styles>\n");
 
 	char * result = buf->text;
 	text_buffer_free(buf, 0);
@@ -1310,29 +1310,29 @@ static char * footnotes(read_ctx * r, write_ctx * w, uint32_t options) {
 	stack * s = w->used_note_stack;
 
 	mmd_print_const(buf,
-					"<w:footnotes "
-					"xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" "
-					"xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">"
-					"<w:footnote w:type=\"separator\" w:id=\"-1\">"
-					"<w:p><w:r><w:separator/></w:r></w:p>"
-					"</w:footnote>"
-					"<w:footnote w:type=\"continuationSeparator\" w:id=\"0\">"
-					"<w:p><w:r><w:continuationSeparator/></w:r></w:p>"
-					"</w:footnote>");
+					"<w:footnotes xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\">\n"
+					"  <w:footnote w:type=\"separator\" w:id=\"-1\">\n"
+					"    <w:p><w:r><w:separator/></w:r></w:p>\n"
+					"  </w:footnote>\n"
+					"  <w:footnote w:type=\"continuationSeparator\" w:id=\"0\">\n"
+					"    <w:p><w:r><w:continuationSeparator/></w:r></w:p>\n"
+					"  </w:footnote>\n");
 
 	w->in_endnote = true;
 
 	Fs(i, s->size) {
 		endnote_def * e = stack_peek_index(s, i);
 
-		text_buffer_append_printf(buf, "<w:footnote w:id=\"%d\">", e->index);
+		text_buffer_append_printf(buf, "  <w:footnote w:id=\"%d\">\n", e->index);
 
 		w->skip_endnote_label = !e->is_inline;
 
 		if (e->content_node && MMD_NODE_IS_BLOCK(e->content_node)) {
+			mmd_print_const(buf, "    ");
+			w->padding = 2;
 			export_docx_blocks(e->content_node, e->text, buf, r, w, options);
 		} else {
-			mmd_print_const(buf, "<w:p>");
+			mmd_print_const(buf, "    <w:p>");
 			add_paragraph_properties(buf, w, NULL);
 			emit_docx_footnote_mark(buf);
 
@@ -1343,13 +1343,13 @@ static char * footnotes(read_ctx * r, write_ctx * w, uint32_t options) {
 			mmd_print_const(buf, "</w:p>");
 		}
 
-		mmd_print_const(buf, "</w:footnote>");
+		mmd_print_const(buf, "\n  </w:footnote>\n");
 	}
 
 	w->skip_endnote_label = false;
 	w->in_endnote = false;
 
-	mmd_print_const(buf, "</w:footnotes>");
+	mmd_print_const(buf, "</w:footnotes>\n");
 
 	char * result = buf->text;
 	text_buffer_free(buf, 0);
@@ -1362,68 +1362,66 @@ static char * numbering(write_ctx * w) {
 	text_buffer * buf = text_buffer_new(0);
 
 	mmd_print_const(buf,
-					"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n" \
-					"<w:numbering xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n" \
-					"  <w:abstractNum w:abstractNumId=\"0\">\n" \
+					"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n"
+					"<w:numbering xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\">\n"
+					"  <w:abstractNum w:abstractNumId=\"0\">\n"
 					"    <w:multiLevelType w:val=\"multilevel\"/>\n");
 
 	F(i, 9) {
 		text_buffer_append_printf(buf,
-								  "    <w:lvl w:ilvl=\"%d\">\n" \
-								  "      <w:start w:val=\"1\"/>\n" \
-								  "      <w:numFmt w:val=\"bullet\"/>\n" \
-								  "      <w:lvlText w:val=\"&#x2022;\"/>\n" \
-								  "      <w:lvlJc w:val=\"left\"/>\n" \
-								  "      <w:pPr>\n" \
-								  "        <w:tabs>\n" \
-								  "          <w:tab w:val=\"num\" w:pos=\"%d\"/>\n" \
-								  "        </w:tabs>\n" \
-								  "        <w:ind w:left=\"%d\" w:hanging=\"360\"/>\n" \
-								  "      </w:pPr>\n" \
+								  "    <w:lvl w:ilvl=\"%d\">\n"
+								  "      <w:start w:val=\"1\"/>\n"
+								  "      <w:numFmt w:val=\"bullet\"/>\n"
+								  "      <w:lvlText w:val=\"&#x2022;\"/>\n"
+								  "      <w:lvlJc w:val=\"left\"/>\n"
+								  "      <w:pPr>\n"
+								  "        <w:tabs>\n"
+								  "          <w:tab w:val=\"num\" w:pos=\"%d\"/>\n"
+								  "        </w:tabs>\n"
+								  "        <w:ind w:left=\"%d\" w:hanging=\"360\"/>\n"
+								  "      </w:pPr>\n"
 								  "    </w:lvl>\n",
-								  i, (720 * (i + 1)), (720 * (i + 1))
-								 );
+								  i, (720 * (i + 1)), (720 * (i + 1)));
 	}
 
 	mmd_print_const(buf,
-					"  </w:abstractNum>\n" \
-					"  <w:abstractNum w:abstractNumId=\"1\">\n" \
+					"  </w:abstractNum>\n"
+					"  <w:abstractNum w:abstractNumId=\"1\">\n"
 					"    <w:multiLevelType w:val=\"multilevel\"/>\n");
 
 	F(i, 9) {
 		text_buffer_append_printf(buf,
-								  "    <w:lvl w:ilvl=\"%d\">\n" \
-								  "      <w:start w:val=\"1\"/>\n" \
-								  "      <w:numFmt w:val=\"decimal\"/>\n" \
-								  "      <w:lvlText w:val=\"%%%d.\"/>\n" \
-								  "      <w:lvlJc w:val=\"left\"/>\n" \
-								  "      <w:pPr>\n" \
-								  "        <w:tabs>\n" \
-								  "          <w:tab w:val=\"num\" w:pos=\"%d\"/>\n" \
-								  "        </w:tabs>\n" \
-								  "        <w:ind w:left=\"%d\" w:hanging=\"360\"/>\n" \
-								  "      </w:pPr>\n" \
+								  "    <w:lvl w:ilvl=\"%d\">\n"
+								  "      <w:start w:val=\"1\"/>\n"
+								  "      <w:numFmt w:val=\"decimal\"/>\n"
+								  "      <w:lvlText w:val=\"%%%d.\"/>\n"
+								  "      <w:lvlJc w:val=\"left\"/>\n"
+								  "      <w:pPr>\n"
+								  "        <w:tabs>\n"
+								  "          <w:tab w:val=\"num\" w:pos=\"%d\"/>\n"
+								  "        </w:tabs>\n"
+								  "        <w:ind w:left=\"%d\" w:hanging=\"360\"/>\n"
+								  "      </w:pPr>\n"
 								  "    </w:lvl>\n",
-								  i, i + 1, (720 * (i + 1)), (720 * (i + 1))
-								 );
+								  i, i + 1, (720 * (i + 1)), (720 * (i + 1)));
 	}
 
 	mmd_print_const(buf,
-					"  </w:abstractNum>\n" \
-					"  <w:num w:numId=\"1\">\n" \
-					"    <w:abstractNumId w:val=\"0\"/>\n" \
+					"  </w:abstractNum>\n"
+					"  <w:num w:numId=\"1\">\n"
+					"    <w:abstractNumId w:val=\"0\"/>\n"
 					"  </w:num>\n");
 
 	F(i, w->ordered_list_count) {
 		text_buffer_append_printf(buf,
-								  "  <w:num w:numId=\"%d\">\n" \
+								  "  <w:num w:numId=\"%d\">\n"
 								  "    <w:abstractNumId w:val=\"1\"/>\n",
 								  i + 2);
 
 		F(level, 9) {
 			text_buffer_append_printf(buf,
-									  "    <w:lvlOverride w:ilvl=\"%d\">\n" \
-									  "      <w:startOverride w:val=\"1\"/>\n" \
+									  "    <w:lvlOverride w:ilvl=\"%d\">\n"
+									  "      <w:startOverride w:val=\"1\"/>\n"
 									  "    </w:lvlOverride>\n",
 									  level);
 		}
