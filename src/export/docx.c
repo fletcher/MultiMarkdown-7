@@ -408,7 +408,7 @@ static void emit_docx_link(int idx, const link_def * l, const char * text, size_
 	}
 
 	if (l && l->title_len) {
-		mmd_print_const(out, " w:tooltop=\"");
+		mmd_print_const(out, " w:tooltip=\"");
 		export_docx_raw_text(l->title, l->title_len, out);
 		text_buffer_append_c(out, '"');
 	}
