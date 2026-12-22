@@ -1041,7 +1041,7 @@ static void export_docx_block(mmd_node * b, const char * para_style, const char 
 				bool paragraph = p->type == BLOCK_PARA ||
 								 p->type == BLOCK_DEFLIST ||
 								 (p->type >= BLOCK_H1 && p->type <= BLOCK_H6) ||
-								 p->type == BLOCK_SETEXT_1 ||p->type == BLOCK_SETEXT_2;
+								 p->type == BLOCK_SETEXT_1 || p->type == BLOCK_SETEXT_2;
 
 				w->compact_after = b->type == BLOCK_LIST_ITEM_TIGHT &&
 								   (prev_compact || (b->next && b->next->type == BLOCK_LIST_ITEM_TIGHT) || p->next);
@@ -1084,12 +1084,6 @@ static void export_docx_block(mmd_node * b, const char * para_style, const char 
 					w->list_num_id = 0;
 					break;
 			}
-
-			// switch (b->type) {
-			// 	case BLOCK_BLOCKQUOTE:
-			// 		w->in_recursive = true;
-			// 		break;
-			// }
 
 			if (rule.descent & DESCEND_CHILD) {
 				export_docx_blocks(b->child, &text[b->start], out, r, w, options);
