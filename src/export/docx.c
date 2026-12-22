@@ -1168,19 +1168,22 @@ static char * content_types(write_ctx * w) {
 }
 
 
-static char * document_rels(write_ctx * w) {
+static char * part_rels(write_ctx * w, bool document) {
 	text_buffer * buf = text_buffer_new(0);
 
 	mmd_print_const(buf, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" \
-					"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" \
-					"    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Id=\"rId7\" Target=\"styles.xml\" />\n" \
-					"    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId8\" Target=\"numbering.xml\" />\n");
+					"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\n");
 
-	// Footnotes?
-	if (w->used_note_stack->size) {
-		mmd_print_const(buf, "    <Relationship Id=\"rId9\" "
-						"Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" "
-						"Target=\"footnotes.xml\"/>\n");
+	if (document) {
+		mmd_print_const(buf,
+						"    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Id=\"rId7\" Target=\"styles.xml\" />\n" \
+						"    <Relationship Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering\" Id=\"rId8\" Target=\"numbering.xml\" />\n");
+
+		if (w->used_note_stack->size) {
+			mmd_print_const(buf, "    <Relationship Id=\"rId9\" "
+							"Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes\" "
+							"Target=\"footnotes.xml\"/>\n");
+		}
 	}
 
 	stack * s = w->used_link_stack;
@@ -1550,8 +1553,23 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 	}
 
 
+	// Add document.xml.rels
+	data = part_rels(w);
+	len = strlen(data);
+
+	if (!mz_zip_writer_add_mem(zip, "word/_rels/document.xml.rels", data, len, MZ_BEST_COMPRESSION)) {
+		fprintf(stderr, "Error adding document.xml.rels content to zip archive.\n");
+	}
+
+	free(data);
+
+
 	// Add footnotes.xml
 	if (w->used_note_stack->size) {
+		while (w->used_link_stack->size) {
+			free(stack_pop(w->used_link_stack));
+		}
+
 		data = footnotes(r, w, options);
 		len = strlen(data);
 
@@ -1560,18 +1578,19 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 		}
 
 		free(data);
+
+		// Add footnotes.xml.rels
+		if (w->used_link_stack->size) {
+			data = part_rels(w, false);
+			len = strlen(data);
+
+			if (!mz_zip_writer_add_mem(zip, "word/_rels/footnotes.xml.rels", data, len, MZ_BEST_COMPRESSION)) {
+				fprintf(stderr, "Error adding footnotes.xml.rels to zip archive.\n");
+			}
+
+			free(data);
+		}
 	}
-
-
-	// Add document.xml.rels
-	data = document_rels(w);
-	len = strlen(data);
-
-	if (!mz_zip_writer_add_mem(zip, "word/_rels/document.xml.rels", data, len, MZ_BEST_COMPRESSION)) {
-		fprintf(stderr, "Error adding styles.xml content to zip archive.\n");
-	}
-
-	free(data);
 
 
 	// Add styles.xml
