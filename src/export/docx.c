@@ -542,6 +542,7 @@ static int export_docx_endnote_def(unsigned char type, endnote_def * e, const ch
 
 
 static format_export fe = {
+	.export_raw_text = export_docx_raw_text,
 	.export_link_def = export_docx_link_def,
 	.export_endnote_def = export_docx_endnote_def,
 };
@@ -765,6 +766,16 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			break;
 		}
 
+		case TOKEN_PAIR_BRACKET_VARIABLE:
+			check_text(out, w);
+
+			if (export_token_pair(text, len, t, out, r, w, &fe, options)) {
+				export_docx_raw_text(&text[(*t)->start], (*t)->next->start + (*t)->next->len - (*t)->start, out);
+				(*t) = (*t)->next;
+			}
+
+			break;
+			
 		case TOKEN_PAIR_BRACKET_FOOTNOTE:
 			if (w->in_endnote) {
 				if (w->skip_endnote_label) {
