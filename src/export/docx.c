@@ -507,7 +507,30 @@ static void emit_docx_footnote_mark(text_buffer * out) {
 
 
 static int export_docx_endnote_def(unsigned char type, endnote_def * e, const char * text, size_t len, mmd_node * n, text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
-	if (text || len || n || options) {}
+	if (e && type == TOKEN_PAIR_BRACKET_CITATION) {
+		if (!e->index) {
+			stack_push(w->used_cite_stack, e);
+			e->index = (int) w->used_cite_stack->size;
+		}
+
+		e->used = true;
+
+		if (!e->not_cited) {
+			check_text(out, w);
+
+			mmd_print_const(out, "(");
+
+			if (n && n->len) {
+				export_docx_tokens(n, text, len, out, r, w, options);
+				check_text(out, w);
+				mmd_print_const(out, ", ");
+			}
+
+			text_buffer_append_printf(out, "%d)", e->index);
+		}
+
+		return 0;
+	}
 
 	if (!e || type != TOKEN_PAIR_BRACKET_FOOTNOTE) {
 		return 1;
@@ -775,7 +798,7 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 			}
 
 			break;
-			
+
 		case TOKEN_PAIR_BRACKET_FOOTNOTE:
 			if (w->in_endnote) {
 				if (w->skip_endnote_label) {
@@ -790,6 +813,8 @@ static void export_docx_token(mmd_node ** t, const char * text, size_t len, text
 				break;
 			}
 
+		case TOKEN_PAIR_BRACKET_CITATION:
+		case TOKEN_PAIR_BRACKET_NOT_CITED:
 		case TOKEN_PAIR_BRACKET:
 			if (export_token_pair(text, len, t, out, r, w, &fe, options)) {
 				if ((*t)->type == TOKEN_PAIR_BRACKET_FOOTNOTE && (*t)->child) {
@@ -1513,6 +1538,38 @@ static char * styles(void) {
 }
 
 
+static void export_docx_citations(text_buffer * out, read_ctx * r, write_ctx * w, uint32_t options) {
+	stack * s = w->used_cite_stack;
+
+	Fs(i, s->size) {
+		endnote_def * e = stack_peek_index(s, i);
+		mmd_node * p = e->content_node;
+
+		pad(out, 2, w);
+
+		mmd_print_const(out, "<w:p>");
+		check_text(out, w);
+		text_buffer_append_printf(out, "[%d] ", e->index);
+
+		if (e->is_inline) {
+			export_docx_tokens(p, e->text, e->len, out, r, w, options);
+		} else if (p && p->content && p->content->next) {
+			// Skip citation label
+			export_docx_tokens(p->content->next->next, &e->text[p->start], p->len, out, r, w, options);
+		}
+
+		close_run(out, w);
+		mmd_print_const(out, "</w:p>");
+		w->padding = 0;
+
+		// Additional paragraphs
+		if (!e->is_inline && p) {
+			export_docx_blocks(p->next, e->text, out, r, w, options);
+		}
+	}
+}
+
+
 static char * footnotes(read_ctx * r, write_ctx * w, uint32_t options) {
 	text_buffer * buf = text_buffer_new(0);
 	stack * s = w->used_note_stack;
@@ -1693,7 +1750,7 @@ void export_docx(mmd_node * b, const char * text, text_buffer * out, read_ctx * 
 
 	export_docx_blocks(b, text, out, r, w, options);
 
-	// export_docx_endnotes()
+	export_docx_citations(out, r, w, options);
 
 	export_docx_footer(out);
 
